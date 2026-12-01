@@ -4,7 +4,7 @@
  * Webhook authentication middleware.
  *
  * Validates the x-webhook-secret header on incoming webhook requests
- * from divineleads.guru. Uses Node.js crypto.timingSafeEqual to prevent
+ * from divineleads.io. Uses Node.js crypto.timingSafeEqual to prevent
  * timing attacks — without this, an attacker could guess the secret one
  * character at a time by measuring how long the comparison takes.
  *

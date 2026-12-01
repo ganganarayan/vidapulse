@@ -3,7 +3,7 @@
 /**
  * Webhook routes — /api/webhook/*
  *
- * All routes here are called by divineleads.guru, NOT by end users.
+ * All routes here are called by divineleads.io, NOT by end users.
  * Every route is protected by the webhookAuth middleware.
  *
  * Current routes:
@@ -25,7 +25,7 @@ const logger                   = require('../config/logger');
 
 // ─────────────────────────────────────────────────────────────
 // Zod validation schema for the create-user webhook payload
-// Matches the payload format agreed with divineleads.guru
+// Matches the payload format agreed with divineleads.io
 // ─────────────────────────────────────────────────────────────
 
 const createUserSchema = z.object({
@@ -60,7 +60,7 @@ const createUserSchema = z.object({
 // ─────────────────────────────────────────────────────────────
 
 /**
- * Creates a subscriber account when divineleads.guru fires a webhook
+ * Creates a subscriber account when divineleads.io fires a webhook
  * after a successful signup on vidapulse.io.
  *
  * Flow:
@@ -70,7 +70,7 @@ const createUserSchema = z.object({
  *
  * Idempotent: safe to retry — returns 200 (not 201) if user already exists.
  *
- * Example request from divineleads.guru:
+ * Example request from divineleads.io:
  *   POST https://app.vidapulse.io/api/webhook/create-user
  *   x-webhook-secret: <WEBHOOK_SECRET>
  *   Content-Type: application/json
