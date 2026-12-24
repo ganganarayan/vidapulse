@@ -28,6 +28,7 @@ const express      = require('express');
 const cors         = require('cors');
 const helmet       = require('helmet');
 const morgan       = require('morgan');
+const redactUrl    = require('./middleware/redactUrl');
 const cookieParser = require('cookie-parser');
 const path         = require('path');
 const fs           = require('fs');
@@ -127,6 +128,10 @@ app.use((req, res, next) => {
 // ── HTTP request logging ──────────────────────────────────────
 // 'combined' = Apache-style log (good for production log aggregation)
 // 'dev'      = colorized short log (good for local development)
+// Sign-in and password-reset links carry a token in the address, and the browser
+// repeats that address as the referrer. Neither may reach the log.
+morgan.token('url', (req) => redactUrl(req.originalUrl || req.url));
+morgan.token('referrer', (req) => redactUrl(req.headers.referer || req.headers.referrer));
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 // ── Cookie parsing ────────────────────────────────────────────
