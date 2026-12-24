@@ -14,7 +14,7 @@
  */
 const LANDING_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.clarity.ms https://*.clarity.ms https://content-engine-production-230f.up.railway.app",
+  "script-src 'self' 'unsafe-inline' https://www.clarity.ms https://*.clarity.ms https://app.content360.divineleads.io",
   "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' data: https:",
   "font-src 'self' https: data:",

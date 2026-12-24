@@ -20,7 +20,7 @@
  *            content-engine lead tracker (lead.js, DM-link attribution)
  */
 
-const LEAD_TRACKER = 'https://content-engine-production-230f.up.railway.app/api/v1/t/lead.js';
+const LEAD_TRACKER = 'https://app.content360.divineleads.io/api/v1/t/lead.js';
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
