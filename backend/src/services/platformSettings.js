@@ -40,6 +40,13 @@ const MANAGED = {
   META_PIXEL_ID           : { group: 'settings', label: 'VidaPulse Meta Pixel ID',    secret: false, help: 'The platform pixel on the app (signup, purchase). Subscribers set their own pixel and CAPI token per video.' },
   WEBHOOK_SECRET          : { group: 'settings', label: 'Inbound Webhook Secret',     secret: true,  generate: true, required: true, url: '/api/webhook/create-user', help: 'Authenticates the CRM webhook that creates accounts. Changing it breaks that webhook until the CRM is updated.' },
   JWT_SECRET              : { group: 'settings', label: 'JWT Signing Secret',         secret: true,  generate: true, required: true, help: 'Signs every login session. Changing it signs EVERYONE out, you included.' },
+
+  // ── Email (services/mailer.js) ─────────────────────────────────────────
+  SMTP_HOST               : { group: 'email', label: 'SMTP host',            secret: false, help: 'For example smtp.zeptomail.in, smtp.zoho.in or smtp.gmail.com.' },
+  SMTP_PORT               : { group: 'email', label: 'SMTP port',            secret: false, help: '465 or 587. Empty means 465.' },
+  SMTP_USER               : { group: 'email', label: 'SMTP username',        secret: false, help: 'As your mail service gives it: emailapikey for ZeptoMail, the full address for a mailbox.' },
+  SMTP_PASS               : { group: 'email', label: 'SMTP password or token', secret: true, help: 'The Send Mail token for ZeptoMail, an app password for a mailbox.' },
+  SMTP_FROM               : { group: 'email', label: 'From address',         secret: false, help: 'What people see, for example VidaPulse <support@yourdomain.com>. Any address on a domain verified with the mail service.' },
 };
 
 const KEYS      = Object.keys(MANAGED);

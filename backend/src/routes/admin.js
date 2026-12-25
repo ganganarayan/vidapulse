@@ -34,6 +34,7 @@ const logger          = require('../config/logger');
 const { requireAuth, requireAdmin } = require('../middleware/requireAuth');
 const { emitEvent }   = require('../services/behavioralEventService');
 const platformSettings = require('../services/platformSettings');
+const mailer = require('../services/mailer');
 const { purgeUsers }  = require('../services/purgeService');
 const { testWebhook } = require('../services/webhookSender');
 const {
@@ -1090,16 +1091,34 @@ router.get('/purged-accounts', async (req, res, next) => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // App-managed platform keys (services/platformSettings.js)
-//   GET /api/admin/platform-settings?group=billing|settings
+//   GET /api/admin/platform-settings?group=billing|settings|email
 //   PUT /api/admin/platform-settings/:key   { value }   ('' = fall back to env)
 // Values are returned to the admin so the UI can copy them; the UI keeps them
 // masked. Logs record which key changed and who changed it, never the value.
 // ─────────────────────────────────────────────────────────────────────────────
 
 router.get('/platform-settings', (req, res) => {
-  const group = ['billing', 'settings'].includes(req.query.group) ? req.query.group : null;
+  const group = ['billing', 'settings', 'email'].includes(req.query.group) ? req.query.group : null;
   res.set('Cache-Control', 'no-store');
   return res.json({ settings: platformSettings.list(group) });
+});
+
+// Sends one test email with the saved SMTP login, to the address the admin gives.
+router.post('/email-test', async (req, res) => {
+  const to = String(req.body?.to || req.user.email || '').trim();
+  if (!mailer.ADDR_RE.test(to)) return res.status(400).json({ error: 'Enter an email address for the test.' });
+  try {
+    await mailer.sendMail({
+      to,
+      subject: 'VidaPulse email is working',
+      text: 'VidaPulse can now send password reset links.',
+      html: '<p>VidaPulse can now send password reset links.</p>',
+    });
+    logger.info(`[admin] test email sent by ${req.user.email}`);
+    return res.json({ ok: true, to });
+  } catch (err) {
+    return res.status(400).json({ error: `Could not send: ${err.message}` });
+  }
 });
 
 router.put('/platform-settings/:key', async (req, res, next) => {

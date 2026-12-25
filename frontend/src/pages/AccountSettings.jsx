@@ -33,6 +33,7 @@ export default function AccountSettings() {
           <h1 className="text-xl font-bold text-gray-50 mb-8">Account Settings</h1>
 
           {isAdmin && <AdminPlatformKeys group="settings" title="Super admin: platform keys" />}
+          {isAdmin && <AdminPlatformKeys group="email" title="Super admin: email (SMTP)" />}
 
           {/* ── Profile ───────────────────────────────────────── */}
           <Section title="Profile">

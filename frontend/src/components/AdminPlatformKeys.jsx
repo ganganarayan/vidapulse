@@ -23,6 +23,7 @@ export default function AdminPlatformKeys({ group, title }) {
   const [busy,   setBusy]   = useState('');
   const [msg,    setMsg]    = useState(null);
   const [copied, setCopied] = useState('');
+  const [testTo, setTestTo] = useState('');
 
   async function copyUrl(key, url) {
     await copyText(url);
@@ -61,6 +62,16 @@ export default function AdminPlatformKeys({ group, title }) {
       setMsg({ ok: true, text: `${item.label} ${clear ? 'cleared' : 'saved'}.` });
     } catch (e) {
       setMsg({ ok: false, text: e?.response?.data?.error || 'Save failed' });
+    } finally { setBusy(''); }
+  }
+
+  async function sendTest() {
+    setBusy('test'); setMsg(null);
+    try {
+      const { data } = await api.post('/admin/email-test', { to: testTo });
+      setMsg({ ok: true, text: `Test email sent to ${data.to}.` });
+    } catch (e) {
+      setMsg({ ok: false, text: e?.response?.data?.error || 'Test failed' });
     } finally { setBusy(''); }
   }
 
@@ -150,6 +161,21 @@ export default function AdminPlatformKeys({ group, title }) {
           );
         })}
       </div>
+
+      {group === 'email' && items.length > 0 && (
+        <div className="mt-5 pt-4 border-t border-gray-700">
+          <label htmlFor="smtp-test-to" className="text-xs font-semibold text-gray-200">Send a test email to</label>
+          <div className="flex gap-2 items-start mt-1">
+            <input id="smtp-test-to" type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)}
+              placeholder="you@example.com" className={`flex-1 min-w-0 ${input}`} />
+            <button type="button" disabled={!!busy || !testTo} onClick={sendTest}
+              className={`${btn} border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/10 mt-1`}>
+              {busy === 'test' ? 'Sending...' : 'Send test'}
+            </button>
+          </div>
+          <p className="text-[11px] text-gray-500 mt-1">Uses the saved values, so save every field first.</p>
+        </div>
+      )}
 
       {msg && (
         <p className={`text-xs mt-4 ${msg.ok ? 'text-emerald-400' : 'text-amber-400'}`}>{msg.ok ? '🟢 ' : '🟡 '}{msg.text}</p>

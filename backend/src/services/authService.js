@@ -4,8 +4,8 @@
  * Auth service — all authentication business logic.
  *
  * v2 changes:
- *   - No emails sent by VidaPulse. Password reset tokens are delivered via
- *     the behavioral event system → divineleads sends the email.
+ *   - Password reset links are emailed over SMTP when Settings has a login
+ *     (services/mailer.js); otherwise a webhook lets divineleads send them.
  *   - fireOutboundWebhook (v1) removed. Replaced by emitEvent.
  *   - user_signed_up event emitted for new OAuth users.
  *   - password reset fires contact webhook (pass_reset) with contact.pass_reset_link.
@@ -24,6 +24,7 @@ const { pool }      = require('../config/database');
 const { emitEvent } = require('./behavioralEventService');
 const env    = require('../config/env');
 const logger = require('../config/logger');
+const mailer = require('./mailer');
 
 const BCRYPT_ROUNDS = 12;
 
@@ -331,10 +332,9 @@ async function forgotPassword(email) {
     [user.id, token]
   );
 
-  // Fire dedicated password-reset webhook (non-blocking, best-effort).
-  // Payload uses Divine Leads dot-key format so the automation can send the email.
+  // Email it, or hand it to the password-reset webhook (non-blocking, best-effort).
   const resetUrl = `${env.APP_URL}/reset-password?token=${token}`;
-  _firePasswordResetWebhook(user, resetUrl);
+  _deliverPasswordReset(user, resetUrl);
 
   logger.info(`[authService] Password reset requested for ${normalizedEmail}`);
 }
@@ -560,6 +560,24 @@ async function findOrCreateOAuthUser(provider, providerProfile, leadSource = nul
 // automation can send the reset email without extra mapping.
 // ─────────────────────────────────────────────────────────────────────────
 
+/**
+ * Email the link ourselves when SMTP is set up in Settings. Otherwise, or when
+ * that fails, the webhook lets the CRM send it. Never both, never rejects.
+ */
+async function _deliverPasswordReset(user, resetUrl) {
+  if (mailer.isReady()) {
+    try {
+      await mailer.sendMail(mailer.passwordResetMail(user, resetUrl));
+      logger.info(`[authService] Password reset emailed to ${user.email}`);
+      return;
+    } catch (err) {
+      logger.warn(`[authService] Password reset email failed, using the webhook: ${err.message}`);
+    }
+  }
+  await _firePasswordResetWebhook(user, resetUrl);
+}
+
+// Payload uses Divine Leads dot-key format so the automation can send the email.
 async function _firePasswordResetWebhook(user, resetUrl) {
   try {
     const { rows: [s] } = await pool.query(
