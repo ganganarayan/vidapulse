@@ -45,6 +45,7 @@ const router             = express.Router();
 const { pool }           = require('../config/database');
 const env                = require('../config/env');
 const logger             = require('../config/logger');
+const platformSettings   = require('../services/platformSettings');
 const { emitEvent }      = require('../services/behavioralEventService');
 const { requireAuth, requireAdmin } = require('../middleware/requireAuth');
 const razorpay           = require('../services/razorpayService');
@@ -455,6 +456,11 @@ router.get('/billing/invoice/:paymentId', requireAuth, async (req, res, next) =>
 router.post('/razorpay', async (req, res, next) => {
   try {
     // ── 1. Signature verification ──────────────────────────────────────────
+    // A disabled or deleted secret closes this door. It never means "accept unsigned".
+    if (platformSettings.isOff('RAZORPAY_WEBHOOK_SECRET')) {
+      logger.warn('[payments] Razorpay webhook refused: its secret is disabled or deleted');
+      return res.status(503).json({ error: 'Webhook secret is not active' });
+    }
     if (env.RAZORPAY_WEBHOOK_SECRET) {
       const sig = req.headers['x-razorpay-signature'];
       if (!sig) {

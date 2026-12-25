@@ -34,6 +34,7 @@ const logger          = require('../config/logger');
 const { requireAuth, requireAdmin } = require('../middleware/requireAuth');
 const { emitEvent }   = require('../services/behavioralEventService');
 const platformSettings = require('../services/platformSettings');
+const keySwitch       = require('../services/keySwitch');
 const mailer = require('../services/mailer');
 const { purgeUsers }  = require('../services/purgeService');
 const { testWebhook } = require('../services/webhookSender');
@@ -331,6 +332,16 @@ router.get('/crawler-log', async (req, res, next) => {
 // GET /api/admin/webhook-settings
 // ─────────────────────────────────────────────────────────────────────────────
 
+// The two keys kept on webhook_settings, and whether each is active, disabled or none.
+const WEBHOOK_KEYS = ['webhook_secret', 'api_token'];
+const webhookKeyStates = (row) => Object.fromEntries(WEBHOOK_KEYS.map((k) => [
+  k, !keySwitch.plain(row?.[k]) ? 'none' : keySwitch.isOff(row[k]) ? 'disabled' : 'active',
+]));
+async function loadWebhookKeys() {
+  const { rows: [row] } = await pool.query(`SELECT webhook_secret, api_token FROM webhook_settings LIMIT 1`);
+  return row ?? {};
+}
+
 router.get('/webhook-settings', async (req, res, next) => {
   try {
     const [{ rows: [settings] }, { rows: [governor] }] = await Promise.all([
@@ -360,7 +371,8 @@ router.get('/webhook-settings', async (req, res, next) => {
     );
 
     return res.json({
-      settings      : settings ?? {},
+      settings      : { ...settings, webhook_secret: keySwitch.plain(settings?.webhook_secret), api_token: keySwitch.plain(settings?.api_token) },
+      keys          : webhookKeyStates(settings),
       governor      : governor ?? {},
       queue_depth   : qdRow?.queue_depth    ?? 0,
       fires_this_hour: sentRow?.fires_this_hour ?? 0,
@@ -445,6 +457,12 @@ router.patch('/webhook-settings', async (req, res, next) => {
 
     const { hourly_cap, is_paused, ...settingsFields } = parsed.data;
 
+    // The form sends both keys back as it was shown them: a disabled one stays disabled.
+    const savedKeys = await loadWebhookKeys();
+    for (const k of WEBHOOK_KEYS) {
+      if (settingsFields[k] !== undefined) settingsFields[k] = keySwitch.keepMark(savedKeys[k], settingsFields[k]);
+    }
+
     const settingsClauses = [];
     const settingsVals    = [];
     let   p               = 1;
@@ -488,8 +506,23 @@ router.patch('/webhook-settings', async (req, res, next) => {
     }
 
     logger.info(`[admin] Webhook settings updated by user ${req.user.id}`);
-    return res.json({ ok: true });
+    return res.json({ ok: true, keys: webhookKeyStates(await loadWebhookKeys()) });
   } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/admin/webhook-settings/keys/:name/:step   step = disable | enable | delete
+router.post('/webhook-settings/keys/:name/:step', async (req, res, next) => {
+  try {
+    const { name, step } = req.params;
+    if (!WEBHOOK_KEYS.includes(name)) return res.status(404).json({ error: 'Unknown key.' });
+    const value = keySwitch.apply((await loadWebhookKeys())[name], step);
+    await pool.query(`UPDATE webhook_settings SET ${name} = $1, updated_at = NOW()`, [value]);
+    logger.info(`[admin] webhook key ${name}: ${step} by user ${req.user.id}`);
+    return res.json({ keys: webhookKeyStates(await loadWebhookKeys()) });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
     next(err);
   }
 });
@@ -1092,7 +1125,7 @@ router.get('/purged-accounts', async (req, res, next) => {
 // ─────────────────────────────────────────────────────────────────────────────
 // App-managed platform keys (services/platformSettings.js)
 //   GET /api/admin/platform-settings?group=billing|settings|email
-//   PUT /api/admin/platform-settings/:key   { value }   ('' = fall back to env)
+//   PUT /api/admin/platform-settings/:key   { value }   ('' = clear it)
 // Values are returned to the admin so the UI can copy them; the UI keeps them
 // masked. Logs record which key changed and who changed it, never the value.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1127,6 +1160,19 @@ router.put('/platform-settings/:key', async (req, res, next) => {
     const item = await platformSettings.set(key, req.body?.value, req.user.id);
     logger.info(`[admin] platform setting ${key} ${item.source === 'app' ? 'saved' : 'cleared'} by ${req.user.email}`);
     return res.json({ setting: item, signed_out: key === 'JWT_SECRET' && item.source === 'app' });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    next(err);
+  }
+});
+
+// POST /api/admin/platform-settings/:key/:step   step = disable | enable | delete
+router.post('/platform-settings/:key/:step', async (req, res, next) => {
+  try {
+    const { key, step } = req.params;
+    const item = await platformSettings.step(key, step, req.user.id);
+    logger.info(`[admin] platform setting ${key}: ${step} by ${req.user.email}`);
+    return res.json({ setting: item });
   } catch (err) {
     if (err.status) return res.status(err.status).json({ error: err.message });
     next(err);

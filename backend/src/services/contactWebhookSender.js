@@ -44,6 +44,7 @@
 
 const { pool } = require('../config/database');
 const logger   = require('../config/logger');
+const { live } = require('./keySwitch');
 const { buildEnvelope, buildSampleEnvelope } = require('../events/envelope');
 
 const HTTP_TIMEOUT_MS = 10_000;
@@ -385,7 +386,7 @@ async function _loadSettings() {
             is_active, contact_webhook_paused
      FROM webhook_settings LIMIT 1`
   );
-  return s ?? null;
+  return s ? { ...s, api_token: live(s.api_token) } : null;
 }
 
 async function _loadUser(userId) {
@@ -662,7 +663,7 @@ async function fireStageWebhook(userId, eventKey) {
       'contact.timestamp' : new Date().toISOString(),
     };
 
-    const finalUrl = _buildUrl(url, settings.api_token);
+    const finalUrl = _buildUrl(url, live(settings.api_token));
     const t0 = Date.now();
     const { ok, statusCode, responseBody, errorMessage } = await _doPost(finalUrl, body);
     const ms = Date.now() - t0;

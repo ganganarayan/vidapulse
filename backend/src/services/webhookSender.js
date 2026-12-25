@@ -34,6 +34,7 @@
 const crypto   = require('crypto');
 const { pool } = require('../config/database');
 const logger   = require('../config/logger');
+const { live } = require('./keySwitch');
 
 // ── Tuning constants ─────────────────────────────────────────────────────
 const STANDARD_INTERVAL_MS  = 30_000;          // Worker A poll rate
@@ -535,7 +536,8 @@ async function _loadSettings() {
   const { rows } = await pool.query(
     `SELECT webhook_url, webhook_secret, is_active FROM webhook_settings LIMIT 1`
   );
-  return rows[0] ?? null;
+  const s = rows[0];
+  return s ? { ...s, webhook_secret: live(s.webhook_secret) } : null;
 }
 
 async function _loadGovernor() {

@@ -6,6 +6,7 @@ import { useAuth }   from '../contexts/AuthContext';
 import { useToast }  from '../contexts/ToastContext';
 import api from '../lib/api';
 import SecretInput from '../components/SecretInput';
+import KeyControls from '../components/KeyControls';
 
 /**
  * IntegrationsPage — /integrations
@@ -96,6 +97,7 @@ function WebhookCard({ isAdmin }) {
   const [settings,   setSettings]   = useState(null);
   const [url,        setUrl]        = useState('');
   const [secret,     setSecret]     = useState('');
+  const [secretState, setSecretState] = useState('none');
   const [isActive,   setIsActive]   = useState(false);
   const [saving,     setSaving]     = useState(false);
   const [testing,    setTesting]    = useState(false);
@@ -112,6 +114,7 @@ function WebhookCard({ isAdmin }) {
         const storedUrl = s.webhook_url ?? '';
         setUrl(storedUrl.startsWith('http://') || storedUrl.startsWith('https://') ? storedUrl : '');
         setSecret(s.webhook_secret ?? '');
+        setSecretState(r.data.keys?.webhook_secret ?? 'none');
         setIsActive(s.is_active ?? false);
       })
       .catch(() => {})
@@ -130,12 +133,13 @@ function WebhookCard({ isAdmin }) {
     setSaving(true);
     try {
       // Send null when empty so the DB value is cleared
-      await api.patch('/admin/webhook-settings', {
+      const { data } = await api.patch('/admin/webhook-settings', {
         webhook_url   : trimmed || null,
         webhook_secret: secret  || null,
         is_active     : isActive,
       });
       setUrl(trimmed);
+      setSecretState(data.keys?.webhook_secret ?? 'none');
       showToast(trimmed ? 'Webhook saved' : 'Webhook URL cleared');
       setTestResult(null);
     } catch (err) {
@@ -143,6 +147,12 @@ function WebhookCard({ isAdmin }) {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function stepSecret(step) {
+    const { data } = await api.post(`/admin/webhook-settings/keys/webhook_secret/${step}`);
+    setSecretState(data.keys.webhook_secret);
+    if (step === 'delete') setSecret('');
   }
 
   async function test() {
@@ -233,6 +243,7 @@ function WebhookCard({ isAdmin }) {
               className="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-2.5
                          text-sm text-gray-200 placeholder-gray-600 focus-brand"
             />
+            {secretState !== 'none' && <KeyControls label="the secret key" off={secretState === 'disabled'} onStep={stepSecret} />}
           </div>
 
           {/* Active toggle */}

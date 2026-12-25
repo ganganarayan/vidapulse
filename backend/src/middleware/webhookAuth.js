@@ -30,7 +30,7 @@ function webhookAuth(req, res, next) {
     });
   }
 
-  if (!timingSafeEqual(provided, env.WEBHOOK_SECRET)) {
+  if (!env.WEBHOOK_SECRET || !timingSafeEqual(provided, env.WEBHOOK_SECRET)) {
     logger.warn(`[webhookAuth] Invalid webhook secret from IP: ${req.ip}`);
     return res.status(401).json({
       error: 'Unauthorized',

@@ -15,6 +15,7 @@ const { z }                      = require('zod');
 const router                     = express.Router();
 const { pool }                   = require('../config/database');
 const logger                     = require('../config/logger');
+const keySwitch                  = require('../services/keySwitch');
 const { requireAuth }            = require('../middleware/requireAuth');
 const { planGate, videoLimitGate } = require('../middleware/planGate');
 const { emitEvent }              = require('../services/behavioralEventService');
@@ -1645,6 +1646,15 @@ const VIEWER_EVENT_KEYS = new Set(
   trackingRegistry.listEvents({ scope: 'viewer', includeReserved: false }).map(e => e.key)
 );
 
+function capiTokenState(stored) {
+  const token = keySwitch.plain(stored);
+  return {
+    capi_token_set : !!token,
+    capi_token_off : keySwitch.isOff(stored),
+    capi_token_hint: token ? `••••${token.slice(-4)}` : null,
+  };
+}
+
 // GET /api/videos/:id/tracking-settings — owner (or admin) reads config + fired counts.
 router.get('/:id/tracking-settings', requireAuth, async (req, res, next) => {
   try {
@@ -1680,9 +1690,8 @@ router.get('/:id/tracking-settings', requireAuth, async (req, res, next) => {
       (metaCountsByEvent[r.event_key] ||= {})[r.meta_event] = Number(r.count);
     }
 
-    // The CAPI token is write-only: the UI gets a "set / not set" flag and the
-    // last 4 characters to recognise which token is in place, never the token.
-    const token = ts?.capi_token || null;
+    // The page gets the token's state and last 4 characters, never the token. Its View
+    // and Copy buttons fetch it one click at a time (capi-token route below).
 
     return res.json({
       settings: ts
@@ -1690,13 +1699,12 @@ router.get('/:id/tracking-settings', requireAuth, async (req, res, next) => {
             enabled              : ts.enabled,
             pixel_id             : ts.pixel_id,
             event_mapping        : ts.event_mapping,
-            capi_token_set       : !!token,
-            capi_token_hint      : token ? `••••${token.slice(-4)}` : null,
+            ...capiTokenState(ts.capi_token),
             capi_test_event_code : ts.capi_test_event_code || '',
           }
         : {
             enabled: false, pixel_id: null, event_mapping: DEFAULT_EVENT_MAPPING,
-            capi_token_set: false, capi_token_hint: null, capi_test_event_code: '',
+            ...capiTokenState(null), capi_test_event_code: '',
           },
       counts     : Object.fromEntries(counts.map(c => [c.event_key, Number(c.count)])),
       meta_counts: metaCountsByEvent,
@@ -1748,7 +1756,7 @@ router.put('/:id/tracking-settings', requireAuth, planGate('video_tracking'), as
       mapping = clean;
     }
 
-    // CAPI token — write-only. Omitted → unchanged; null/'' → cleared.
+    // CAPI token. Omitted → unchanged; null/'' → cleared.
     const tokenRaw    = req.body?.capi_token;
     const clearToken  = tokenRaw === null || tokenRaw === '';
     const newToken    = (typeof tokenRaw === 'string' && tokenRaw.trim()) ? tokenRaw.trim() : null;
@@ -1779,7 +1787,7 @@ router.put('/:id/tracking-settings', requireAuth, planGate('video_tracking'), as
       [req.params.id, enabled, pixelId, JSON.stringify(mapping), newToken, testCode, clearToken]
     );
 
-    const token = clearToken ? null : (row.capi_token || null);
+    const token = keySwitch.live(row.capi_token);
     logger.info(`[videos] tracking settings updated for video ${req.params.id} (enabled=${enabled}, capi=${token ? 'on' : 'off'})`);
     return res.json({
       ok: true,
@@ -1787,12 +1795,41 @@ router.put('/:id/tracking-settings', requireAuth, planGate('video_tracking'), as
         enabled              : row.enabled,
         pixel_id             : row.pixel_id,
         event_mapping        : row.event_mapping,
-        capi_token_set       : !!token,
-        capi_token_hint      : token ? `••••${token.slice(-4)}` : null,
+        ...capiTokenState(row.capi_token),
         capi_test_event_code : row.capi_test_event_code || '',
       },
     });
   } catch (err) { next(err); }
+});
+
+// POST /api/videos/:id/tracking-settings/capi-token/:step — owner or admin.
+// view and copy return the saved token; disable, enable and delete change it.
+router.post('/:id/tracking-settings/capi-token/:step', requireAuth, planGate('video_tracking'), async (req, res, next) => {
+  try {
+    const { id, step } = req.params;
+    const { rows: [row] } = await pool.query(
+      `SELECT ts.capi_token
+         FROM videos v LEFT JOIN video_tracking_settings ts ON ts.video_id = v.id
+        WHERE v.id = $1 AND (v.user_id = $2 OR $3::boolean) AND v.is_active = TRUE`,
+      [id, req.user.id, isAdminUser(req)]
+    );
+    if (!row) return res.status(404).json({ error: 'Video not found', message: 'Video not found, or not yours to edit.' });
+
+    res.set('Cache-Control', 'no-store');
+    if (step === 'view' || step === 'copy') {
+      const value = keySwitch.plain(row.capi_token);
+      if (!value) return res.status(400).json({ error: 'Not set', message: 'No token is saved here.' });
+      logger.info(`[videos] capi token of video ${id}: ${step} by user ${req.user.id}`);
+      return res.json({ value });
+    }
+    const stored = keySwitch.apply(row.capi_token, step);
+    await pool.query(`UPDATE video_tracking_settings SET capi_token = $2, updated_at = NOW() WHERE video_id = $1`, [id, stored]);
+    logger.info(`[videos] capi token of video ${id}: ${step} by user ${req.user.id}`);
+    return res.json({ settings: capiTokenState(stored) });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message, message: err.message });
+    next(err);
+  }
 });
 
 module.exports = router;

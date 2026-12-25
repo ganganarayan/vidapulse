@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../lib/api';
 import SecretInput, { copyText } from './SecretInput';
+import KeyControls from './KeyControls';
 
 /**
  * AdminPlatformKeys: super-admin panel for the platform keys that used to be
@@ -9,11 +10,13 @@ import SecretInput, { copyText } from './SecretInput';
  *
  * The app is the only source for these keys (existing Railway env vars were
  * imported once on boot and are ignored after that). Saving takes effect
- * immediately. Clearing leaves the key empty (not allowed for required keys).
+ * immediately. Saved secrets have Disable or Enable, and Delete (KeyControls) next to
+ * the field's own eye and copy; the JWT secret has none, or nobody could sign in.
  */
 
 const SOURCE = {
   app : { dot: '🟢', text: 'set' },
+  off : { dot: '🟡', text: 'disabled' },
   none: { dot: '🟡', text: 'not set' },
 };
 
@@ -65,6 +68,12 @@ export default function AdminPlatformKeys({ group, title }) {
     } finally { setBusy(''); }
   }
 
+  async function step(item, name) {
+    const { data } = await api.post(`/admin/platform-settings/${item.key}/${name}`);
+    setItems((list) => list.map((s) => (s.key === item.key ? data.setting : s)));
+    setDraft((d) => ({ ...d, [item.key]: data.setting.value || '' }));
+  }
+
   async function sendTest() {
     setBusy('test'); setMsg(null);
     try {
@@ -88,7 +97,7 @@ export default function AdminPlatformKeys({ group, title }) {
       <div className="space-y-5">
         {items.map((it) => {
           const changed = (draft[it.key] || '') !== (it.value || '');
-          const src = SOURCE[it.source] || SOURCE.none;
+          const src = it.off ? SOURCE.off : (SOURCE[it.source] || SOURCE.none);
           return (
             <div key={it.key}>
               <div className="flex items-baseline justify-between gap-2 flex-wrap mb-1">
@@ -118,7 +127,7 @@ export default function AdminPlatformKeys({ group, title }) {
                   className={`${btn} border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/10 mt-1`}>
                   {busy === it.key ? 'Saving...' : 'Save'}
                 </button>
-                {it.source === 'app' && !it.required && (
+                {it.source === 'app' && !it.secret && !it.required && (
                   <button disabled={!!busy} onClick={() => save(it, true)}
                     title="Remove this value"
                     className={`${btn} border-gray-600 text-gray-300 hover:bg-gray-700 mt-1`}>
@@ -126,6 +135,9 @@ export default function AdminPlatformKeys({ group, title }) {
                   </button>
                 )}
               </div>
+              {it.secret && !it.fixed && it.source === 'app' && (
+                <KeyControls label={it.label} off={it.off} onStep={(name) => step(it, name)} />
+              )}
               {it.url && (() => {
                 const full = /^https?:\/\//.test(it.url) ? it.url : `${window.location.origin}${it.url}`;
                 return (

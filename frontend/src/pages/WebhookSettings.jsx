@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import api from '../lib/api';
 import { useWebhookAlerts } from '../hooks/useWebhookAlerts';
 import SecretInput from '../components/SecretInput';
+import KeyControls from '../components/KeyControls';
 
 /**
  * WebhookSettings — /admin/webhook
@@ -35,6 +36,7 @@ export default function WebhookSettings() {
   const [url,             setUrl]             = useState('');
   const [notifUrl,        setNotifUrl]        = useState('');
   const [secret,          setSecret]          = useState('');
+  const [keys,            setKeys]            = useState({});  // state of the two saved keys
   const [apiToken,        setApiToken]        = useState('');
   const [isActive,        setIsActive]        = useState(false);
   const [notes,           setNotes]           = useState('');
@@ -82,6 +84,7 @@ export default function WebhookSettings() {
       const g = data.governor ?? {};
 
       setSettings(s);
+      setKeys(data.keys ?? {});
       setGovernor(g);
       setQueueDepth(data.queue_depth ?? 0);
       setFiresThisHr(data.fires_this_hour ?? 0);
@@ -118,12 +121,18 @@ export default function WebhookSettings() {
   useEffect(() => { loadSettings(); }, [loadSettings]);
 
   // ── Save settings ──────────────────────────────────────────────────────
+  async function stepKey(name, step) {
+    const { data } = await api.post(`/admin/webhook-settings/keys/${name}/${step}`);
+    setKeys(data.keys);
+    if (step === 'delete') (name === 'api_token' ? setApiToken : setSecret)('');
+  }
+
   async function handleSaveSettings(e) {
     e.preventDefault();
     setSavingSettings(true);
     setSaveMsg('');
     try {
-      await api.patch('/admin/webhook-settings', {
+      const { data } = await api.patch('/admin/webhook-settings', {
         webhook_url              : url      || null,
         notification_webhook_url : notifUrl || null,
         webhook_secret           : secret   || null,
@@ -131,6 +140,7 @@ export default function WebhookSettings() {
         is_active                : isActive,
         notes                    : notes    || null,
       });
+      setKeys(data.keys ?? {});
       setSaveMsg('settings-ok');
       setTimeout(() => setSaveMsg(''), 3000);
     } catch {
@@ -337,6 +347,9 @@ export default function WebhookSettings() {
                            text-sm text-gray-100 placeholder-gray-600
                            focus:outline-none focus:border-amber-500/60 transition-colors"
               />
+              {(keys.webhook_secret ?? 'none') !== 'none' && (
+                <KeyControls label="the signing secret" off={keys.webhook_secret === 'disabled'} onStep={s => stepKey('webhook_secret', s)} />
+              )}
               <p className="text-xs text-gray-400 mt-1">
                 Sent as <code className="text-amber-600 text-[10px]">X-VidaPulse-Signature</code> header with each request.
               </p>
@@ -353,6 +366,9 @@ export default function WebhookSettings() {
                            text-sm text-gray-100 placeholder-gray-600
                            focus:outline-none focus:border-amber-500/60 transition-colors"
               />
+              {(keys.api_token ?? 'none') !== 'none' && (
+                <KeyControls label="the API token" off={keys.api_token === 'disabled'} onStep={s => stepKey('api_token', s)} />
+              )}
               <p className="text-xs text-gray-400 mt-1">
                 Appended as <code className="text-amber-600 text-[10px]">?api_token=…</code> to every contact webhook request.
               </p>

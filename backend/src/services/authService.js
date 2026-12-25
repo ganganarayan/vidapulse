@@ -24,6 +24,7 @@ const { pool }      = require('../config/database');
 const { emitEvent } = require('./behavioralEventService');
 const env    = require('../config/env');
 const logger = require('../config/logger');
+const { live } = require('./keySwitch');
 const mailer = require('./mailer');
 
 const BCRYPT_ROUNDS = 12;
@@ -593,9 +594,10 @@ async function _firePasswordResetWebhook(user, resetUrl) {
     };
 
     let url = s.password_reset_webhook_url;
-    if (s.api_token) {
+    const apiToken = live(s.api_token);
+    if (apiToken) {
       const sep = url.includes('?') ? '&' : '?';
-      url += `${sep}api_token=${encodeURIComponent(s.api_token)}`;
+      url += `${sep}api_token=${encodeURIComponent(apiToken)}`;
     }
 
     const controller = new AbortController();

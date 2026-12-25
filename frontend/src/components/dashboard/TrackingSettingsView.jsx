@@ -4,6 +4,7 @@ import api, { apiErrorMessage } from '../../lib/api';
 import { useToast } from '../../contexts/ToastContext';
 import FeatureGate from '../FeatureGate';
 import SecretInput from '../SecretInput';
+import KeyControls from '../KeyControls';
 
 /**
  * TrackingSettingsView — per-video "Tracking" panel (viewer plane, Pro only).
@@ -85,9 +86,10 @@ function TrackingPanel({ videoId }) {
   const [metaCounts, setMetaCounts] = useState({});
   const [saving,  setSaving]  = useState(false);
 
-  // CAPI token is write-only: the server returns "set?" + a 4-char hint, never
-  // the token. tokenInput is only sent when the user actually types a new one.
+  // The server returns the token's state and a 4-char hint, never the token; the
+  // View and Copy buttons fetch it on a click. tokenInput is only sent when the user actually types a new one.
   const [tokenSet,   setTokenSet]   = useState(false);
+  const [tokenOff,   setTokenOff]   = useState(false);
   const [tokenHint,  setTokenHint]  = useState('');
   const [tokenInput, setTokenInput] = useState('');
   const [testCode,   setTestCode]   = useState('');
@@ -102,6 +104,12 @@ function TrackingPanel({ videoId }) {
   // overwrite the real settings with those defaults.
   const [loadError, setLoadError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+
+  function showToken(settings) {
+    setTokenSet(!!settings?.capi_token_set);
+    setTokenOff(!!settings?.capi_token_off);
+    setTokenHint(settings?.capi_token_hint || '');
+  }
 
   useEffect(() => {
     if (!videoId) return;
@@ -118,8 +126,7 @@ function TrackingPanel({ videoId }) {
         setEnabled(!!s.settings?.enabled);
         setPixelId(s.settings?.pixel_id || '');
         setMapping({ ...DEFAULT_MAPPING, ...(s.settings?.event_mapping || {}) });
-        setTokenSet(!!s.settings?.capi_token_set);
-        setTokenHint(s.settings?.capi_token_hint || '');
+        showToken(s.settings);
         setTestCode(s.settings?.capi_test_event_code || '');
         setCounts(s.counts || {});
         setMetaCounts(s.meta_counts || {});
@@ -155,15 +162,14 @@ function TrackingPanel({ videoId }) {
         capi_test_event_code: testCode.trim(),
       };
       // Omit the token entirely unless it changed — the server keeps the stored
-      // one. Sending null (via Remove) is what clears it.
+      // one. Sending null or Delete clears it.
       if (tokenInput.trim()) body.capi_token = tokenInput.trim();
 
       const { data } = await api.put(`/videos/${videoId}/tracking-settings`, body);
       setEnabled(!!data.settings.enabled);
       setPixelId(data.settings.pixel_id || '');
       setMapping({ ...DEFAULT_MAPPING, ...(data.settings.event_mapping || {}) });
-      setTokenSet(!!data.settings.capi_token_set);
-      setTokenHint(data.settings.capi_token_hint || '');
+      showToken(data.settings);
       setTestCode(data.settings.capi_test_event_code || '');
       setTokenInput('');
       showToast('Tracking settings saved');
@@ -174,27 +180,9 @@ function TrackingPanel({ videoId }) {
     }
   }
 
-  /** Clear the stored CAPI token for this video (server-side fires stop). */
-  async function removeToken() {
-    setSaving(true);
-    try {
-      const { data } = await api.put(`/videos/${videoId}/tracking-settings`, {
-        enabled,
-        pixel_id: pixelId.trim() || null,
-        event_mapping: mapping,
-        capi_test_event_code: testCode.trim(),
-        capi_token: null,
-      });
-      setTokenSet(!!data.settings.capi_token_set);
-      setTokenHint(data.settings.capi_token_hint || '');
-      setTokenInput('');
-      showToast('Conversions API token removed');
-    } catch (err) {
-      showToast(apiErrorMessage(err, 'The token was not removed.'), 'error');
-    } finally {
-      setSaving(false);
-    }
-  }
+  const tokenUrl   = (step) => `/videos/${videoId}/tracking-settings/capi-token/${step}`;
+  const fetchToken = async (how) => (await api.post(tokenUrl(how))).data.value;
+  const stepToken  = async (name) => showToken((await api.post(tokenUrl(name))).data.settings);
 
   async function addWebhook(e) {
     e.preventDefault();
@@ -300,10 +288,10 @@ function TrackingPanel({ videoId }) {
         <div className="flex items-center justify-between gap-3 mb-1">
           <p className="text-sm font-medium text-gray-200">Conversions API</p>
           <span className={`text-[11px] px-2 py-0.5 rounded-md border ${
-            tokenSet
+            tokenSet && !tokenOff
               ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
               : 'bg-gray-700/40 text-gray-400 border-gray-600/40'}`}>
-            {tokenSet ? `Token set ${tokenHint}` : 'Not set'}
+            {tokenSet ? `Token ${tokenOff ? 'disabled' : 'set'} ${tokenHint}` : 'Not set'}
           </span>
         </div>
         <p className="text-sm text-gray-400 mb-3">
@@ -312,28 +300,15 @@ function TrackingPanel({ videoId }) {
           id, so Meta deduplicates them. Generate the token in Events Manager → your dataset → Settings
           → Conversions API → Generate access token.
         </p>
-        <div className="flex flex-col sm:flex-row gap-2">
-          <div className="flex-1 min-w-0">
-            <SecretInput
-              value={tokenInput}
-              onChange={e => setTokenInput(e.target.value)}
-              placeholder={tokenSet ? 'Paste a new token to replace it' : 'EAAG… (CAPI access token)'}
-              autoComplete="off"
-              className="bg-gray-900 border border-gray-600 rounded-lg px-3 py-2.5 text-sm text-gray-50
-                         placeholder-gray-500 focus:outline-none focus:border-amber-500"
-            />
-          </div>
-          {tokenSet && (
-            <button
-              type="button"
-              onClick={removeToken}
-              disabled={saving}
-              className="px-3 py-2 text-sm text-red-400 hover:text-red-300 border border-red-500/30 rounded-lg disabled:opacity-50"
-            >
-              Remove
-            </button>
-          )}
-        </div>
+        <SecretInput
+          value={tokenInput}
+          onChange={e => setTokenInput(e.target.value)}
+          placeholder={tokenSet ? 'Paste a new token to replace it' : 'EAAG… (CAPI access token)'}
+          autoComplete="off"
+          className="bg-gray-900 border border-gray-600 rounded-lg px-3 py-2.5 text-sm text-gray-50
+                     placeholder-gray-500 focus:outline-none focus:border-amber-500"
+        />
+        {tokenSet && <KeyControls label="the Conversions API token" off={tokenOff} onStep={stepToken} fetchValue={fetchToken} />}
         <div className="mt-3">
           <label className="block text-xs font-medium text-gray-400 mb-1">Test event code (optional)</label>
           <input

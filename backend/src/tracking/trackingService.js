@@ -37,6 +37,7 @@
 
 const { pool }   = require('../config/database');
 const logger     = require('../config/logger');
+const { live }   = require('../services/keySwitch');
 const registry   = require('../events/registry');
 const { buildEnvelope } = require('../events/envelope');
 const { parseMetaEvents, metaEventId } = require('./metaEvents');
@@ -106,6 +107,7 @@ async function recordViewerEvent({
       [videoId]
     );
 
+    if (ctx) ctx.capi_token = live(ctx.capi_token);
     if (!ctx || !ctx.owner_active)                         return { ok: false, reason: 'video_not_found' };
     if (!(ctx.owner_plan === 'pro' || ctx.owner_plan === 'admin_lifetime')) return { ok: false, reason: 'not_pro' };
     if (!ctx.enabled)                                      return { ok: false, reason: 'disabled' };
