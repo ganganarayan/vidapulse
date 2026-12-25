@@ -397,6 +397,11 @@ async function planKeyForRazorpayPlan(razorpayPlanId) {
   return ['starter', 'pro'].includes(base) ? base : null;
 }
 
+/** Fetch a Razorpay plan entity (item, notes). */
+async function fetchPlan(planId) {
+  return _razorpayRequest('GET', `/v1/plans/${encodeURIComponent(planId)}`);
+}
+
 /** Fetch a Razorpay subscription entity (status, plan_id, notes). */
 async function fetchSubscription(subscriptionId) {
   return _razorpayRequest('GET', `/v1/subscriptions/${subscriptionId}`);
@@ -409,6 +414,7 @@ module.exports = {
   createSubscription,
   cancelSubscription,
   fetchPayment,
+  fetchPlan,
   fetchSubscription,
   switchSubscriptionPlan,
   planKeyForRazorpayPlan,

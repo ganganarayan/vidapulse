@@ -49,6 +49,7 @@ const platformSettings   = require('../services/platformSettings');
 const { emitEvent }      = require('../services/behavioralEventService');
 const { requireAuth, requireAdmin } = require('../middleware/requireAuth');
 const razorpay           = require('../services/razorpayService');
+const { isOwnSubscription } = require('../services/subscriptionOwner');
 const founding           = require('../services/foundingService');
 const pricing            = require('../services/pricing');
 
@@ -619,6 +620,17 @@ async function _handleSubscriptionCharged(body, res) {
 
   const subscriptionId    = subscriptionEntity.id || paymentEntity.subscription_id || null;
   const notes             = subscriptionEntity.notes ?? {};
+
+  // The Razorpay account is shared with other apps: leave their charges alone.
+  const own = await isOwnSubscription(
+    { ...subscriptionEntity, id: subscriptionId },
+    { query: (sql, params) => pool.query(sql, params), fetchPlan: razorpay.fetchPlan }
+  );
+  if (!own) {
+    logger.info(`[payments] subscription.charged: ${subscriptionId} belongs to another app on this Razorpay account, ignored`);
+    return res.json({ ok: true, ignored: true });
+  }
+
   const amountPaise       = parseInt(paymentEntity.amount || 0, 10);
   const razorpayPaymentId = paymentEntity.id    || null;
   const razorpayInvoiceId = paymentEntity.invoice_id || null;
