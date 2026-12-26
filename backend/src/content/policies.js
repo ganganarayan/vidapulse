@@ -20,6 +20,11 @@ const ENTITY  = 'GND APPLY GITA WISDOM EDUCATION (OPC) PRIVATE LIMITED';
 const ADDRESS = '306/55, 3RD LINE EXTENSION, BRAJA NAGAR, Brahampur, Dist: Ganjam, Odisha, 760001';
 const EMAIL   = 'support@vidapulse.io';
 const MAIL    = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
+const GSTIN   = '21AALCG0546R1ZB';
+const PHONE   = '+91 93568 19176';
+/** The sentence every policy page and the landing footer carry. */
+const OPERATED_BY = `Divine Leads SaaS is operated by ${ENTITY}.`;
+const COMPANY = { entity: ENTITY, address: ADDRESS, gstin: GSTIN, email: EMAIL, phone: PHONE, phoneLink: 'https://wa.me/919356819176', statement: OPERATED_BY };
 const CONTACT_LINE = `${ENTITY}, ${ADDRESS}.`;
 
 const POLICIES = [
@@ -27,7 +32,7 @@ const POLICIES = [
     slug: 'privacy-policy',
     title: 'Privacy Policy',
     description: 'How VidaPulse collects, uses and protects personal data: account data, billing through Razorpay, and the viewer analytics it processes for customers.',
-    updatedOn: '2026-11-15',
+    updatedOn: '2026-12-26',
     intro: [
       `This Privacy Policy explains how ${ENTITY} ("we", "us"), which operates VidaPulse, handles personal data. It is intended to be consistent with India's Digital Personal Data Protection Act, 2023 and applicable rules.`,
     ],
@@ -86,7 +91,7 @@ const POLICIES = [
     slug: 'terms-of-use',
     title: 'Terms of Use',
     description: 'The terms that govern your use of VidaPulse: accounts, plans and billing, acceptable use, your data, liability and governing law.',
-    updatedOn: '2026-11-15',
+    updatedOn: '2026-12-26',
     intro: [
       `These Terms of Use ("Terms") govern your access to and use of VidaPulse (the "Service"), operated by ${ENTITY} ("we", "us"). By creating an account or using the Service, you agree to these Terms. If you do not agree, do not use the Service.`,
     ],
@@ -142,7 +147,7 @@ const POLICIES = [
     slug: 'refund-policy',
     title: 'Refund and Cancellation Policy',
     description: 'Payments are non-refundable. Cancel before the renewal date to stop billing, and keep access until the period you paid for ends.',
-    updatedOn: '2026-11-15',
+    updatedOn: '2026-12-26',
     intro: [
       `This policy explains how billing, cancellations and refunds work for VidaPulse, operated by ${ENTITY}.`,
     ],
@@ -187,7 +192,7 @@ const POLICIES = [
     slug: 'shipping-policy',
     title: 'Shipping and Delivery Policy',
     description: 'How VidaPulse is delivered: a digital service with access by account, no physical shipping.',
-    updatedOn: '2026-11-15',
+    updatedOn: '2026-12-26',
     intro: [
       'VidaPulse is a software-as-a-service product delivered entirely online. There is <strong>no physical shipping</strong> of any goods.',
     ],
@@ -233,4 +238,4 @@ function jsonLdFor(p) {
   }).replace(/</g, '\\u003c');
 }
 
-module.exports = { POLICIES, BY_SLUG, jsonLdFor, ENTITY, EMAIL };
+module.exports = { POLICIES, BY_SLUG, jsonLdFor, ENTITY, EMAIL, COMPANY };

@@ -477,6 +477,7 @@ if (env.NODE_ENV === 'production') {
         return res.render('policy', {
           ...marketingLocals(req),
           p: policy,
+          company: pol.COMPANY,
           others: pol.POLICIES.filter((o) => o.slug !== policy.slug),
           jsonLd: pol.jsonLdFor(policy),
         });

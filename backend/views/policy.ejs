@@ -54,6 +54,13 @@
       </section>
     <% }) %>
 
+    <section class="block">
+      <h2>Company details</h2>
+      <p><strong><%= company.statement %></strong></p>
+      <p>VidaPulse is a Divine Leads SaaS product. Your contract for VidaPulse is with <%= company.entity %>, and payments for it are collected by that company.</p>
+      <p>Address: <%= company.address %><br />GSTIN: <%= company.gstin %><br />Email: <!--email_off--><a href="mailto:<%= company.email %>"><%= company.email %></a><!--/email_off--><br />Phone and WhatsApp: <a href="<%= company.phoneLink %>"><%= company.phone %></a></p>
+    </section>
+
     <section class="block others">
       <h2>Other policies</h2>
       <ul class="other-list">

@@ -136,6 +136,7 @@ for (const p of pol.POLICIES) {
   write(`${p.slug}.html`, render('policy.ejs', {
     ...baseLocals,
     p,
+    company: pol.COMPANY,
     others: pol.POLICIES.filter((o) => o.slug !== p.slug),
     jsonLd: pol.jsonLdFor(p),
   }));
