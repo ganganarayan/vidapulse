@@ -21,11 +21,10 @@ const ADDRESS = '306/55, 3RD LINE EXTENSION, BRAJA NAGAR, Brahampur, Dist: Ganja
 const EMAIL   = 'support@vidapulse.io';
 const MAIL    = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
 const GSTIN   = '21AALCG0546R1ZB';
-const CIN     = 'U85499OD2024OPC045092'; // company number, from the certificate of incorporation
 const PHONE   = '+91 93568 19176';
 /** The sentence every policy page and the landing footer carry. */
 const OPERATED_BY = `Divine Leads SaaS is operated by ${ENTITY}.`;
-const COMPANY = { entity: ENTITY, address: ADDRESS, cin: CIN, gstin: GSTIN, email: EMAIL, phone: PHONE, phoneLink: 'https://wa.me/919356819176', statement: OPERATED_BY };
+const COMPANY = { entity: ENTITY, address: ADDRESS, gstin: GSTIN, email: EMAIL, phone: PHONE, phoneLink: 'https://wa.me/919356819176', statement: OPERATED_BY };
 const CONTACT_LINE = `${ENTITY}, ${ADDRESS}.`;
 
 const POLICIES = [
