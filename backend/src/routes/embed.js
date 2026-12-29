@@ -27,6 +27,10 @@ const { parseMetaEvents, STANDARD_EVENTS } = require('../tracking/metaEvents');
 router.use((req, res, next) => {
   // Remove X-Frame-Options so iframe embedding works everywhere
   res.removeHeader('X-Frame-Options');
+  // YouTube refuses to play (error 153) when the page around its player sends no
+  // referrer, and helmet's default is no-referrer. This sends the origin only,
+  // never the address with the video id or the visitor's parameters.
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   // frame-ancestors * allows embedding on any domain
   res.setHeader('Content-Security-Policy', "frame-ancestors *; default-src * 'unsafe-inline' 'unsafe-eval' data: blob:");
   next();
