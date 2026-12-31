@@ -109,19 +109,22 @@ test('GET is not allowed (stateless server)', async () => {
 
 // ── tool list ──────────────────────────────────────────────────────────────
 
-test('lists all 8 tools with annotations', async () => {
+test('lists all tools with annotations', async () => {
   const r = await rpc({ method: 'tools/list' }, { 'x-service-secret': SECRET });
   assert.equal(r.status, 200);
   const tools = r.json.result.tools;
   assert.deepEqual(tools.map(t => t.name).sort(), [
-    'add_video', 'compare_videos', 'get_dropoff_points', 'get_embed_snippet',
-    'get_entitlement', 'get_retention_curve', 'get_video_summary', 'list_videos',
+    'add_video', 'archive_video', 'compare_videos', 'create_cta_link', 'get_breakdown',
+    'get_daily_stats', 'get_dropoff_points', 'get_embed_snippet', 'get_entitlement',
+    'get_insights', 'get_overview', 'get_player_settings', 'get_retention_curve',
+    'get_video_summary', 'get_watch_funnel', 'list_cta_links', 'list_videos',
+    'list_viewer_sessions', 'rename_video', 'update_player_settings',
   ]);
   for (const t of tools) {
     assert.ok(t.description, `${t.name} has a description`);
     assert.equal(typeof t.annotations.readOnlyHint, 'boolean', `${t.name} readOnlyHint`);
     assert.equal(typeof t.annotations.destructiveHint, 'boolean', `${t.name} destructiveHint`);
-    assert.equal(t.annotations.readOnlyHint, t.name !== 'add_video');
+    assert.equal(t.annotations.readOnlyHint, /^(get|list|compare)_/.test(t.name), t.name);
   }
 });
 

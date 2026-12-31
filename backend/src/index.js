@@ -171,6 +171,10 @@ app.use('/embed', embedRoutes);
 
 app.use('/mcp-internal', require('./mcp').createMcpRouter());
 
+// Public MCP endpoint for AI assistants, and its OAuth sign-in (mcp/oauth.js).
+app.use(require('./mcp/oauth').getOAuth().router);
+app.use('/mcp', require('./mcp').createPublicMcpRouter());
+
 // ─────────────────────────────────────────────────────────────
 // CTA id stamper — public, no auth, cached.
 // GET /cta.js → the one-line snippet site owners paste on any page so its

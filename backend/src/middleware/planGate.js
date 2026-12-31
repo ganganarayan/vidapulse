@@ -73,6 +73,8 @@ const FEATURE_PLAN_REQUIREMENTS = {
   events               : 'pro',
   reports              : 'pro',
   alerts               : 'pro',
+  traffic_sources      : 'pro',
+  insights             : 'pro',
 };
 
 // ── Video limits per plan ─────────────────────────────────────────────────
