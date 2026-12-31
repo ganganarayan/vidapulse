@@ -57,7 +57,7 @@ const COMPARISONS = [
         bullets: [
           'No re-upload: the video file stays with the host you use now',
           'No billing tied to plays or bandwidth: one flat price per account',
-          'The same dashboard across YouTube, Vimeo, S3, Azure Blob, MP4 and HLS sources',
+          'The same dashboard across YouTube, Vimeo, Dropbox, S3, Azure Blob, MP4 and HLS sources',
           'UTM and source attribution per viewer, so you see visits by campaign, ad set and ad, and how each source watches (Growth)',
         ],
       },
@@ -67,7 +67,7 @@ const COMPARISONS = [
       { label: 'How it is billed', us: 'One flat price per account, by number of videos. No bandwidth meter.', them: 'Per account, with a monthly bandwidth allowance per plan and overage charged per GB above it.' },
       { label: 'Entry paid plan', us: 'Starter at $29/mo for up to 10 videos.', them: 'Starter at $24/mo ($19/mo billed yearly) for 5 videos, 100 GB bandwidth and 3 users.' },
       { label: 'Mid-size plan', us: 'Growth at $79/mo for up to 20 videos, with traffic sources and CTA click tracking.', them: 'Premium at $149/mo ($119/mo billed yearly) for 50 videos and 500 GB bandwidth.' },
-      { label: 'Retention curve and drop-off', us: 'Yes, from Starter. The peak drop-off time is marked for you on Growth.', them: 'Yes, drop-off and engagement graphs.', tie: true },
+      { label: 'Retention curve and drop-off', us: 'Yes, from Starter, with the peak drop-off time marked.', them: 'Yes, drop-off and engagement graphs.', tie: true },
       { label: 'UTM and source attribution', us: 'Yes, every UTM field plus referrer, on Growth.', them: 'Yes, traffic segmentation.', tie: true },
       { label: 'Meta Pixel and Conversions API', us: 'Yes, on Growth.', them: 'Pixel and integration support. Check their docs for server-side.' },
       { label: 'Conversion-optimised player (smart autoplay, resume play)', us: 'Basics only: autoplay, start muted, resume playback, speed and control settings.', them: 'Yes. This is their core strength.', themWins: true },
@@ -78,7 +78,7 @@ const COMPARISONS = [
     betterWhen: 'Vidalytics is the better buy if you want a player that is built to lift conversions by itself: smart autoplay, email gates, chapters and native split tests. If you are happy to host there and want those levers, choose it. Choose VidaPulse when the video already lives somewhere you trust and the question is only where buyers drop.',
     faqs: [
       { q: 'Is VidaPulse a Vidalytics alternative?', a: 'For measurement, yes. For the conversion player, no. VidaPulse shows the retention curve, drop-off and traffic sources on a VSL you already host. It has basic autoplay, resume and timed CTA buttons, but no email gates or split tests.' },
-      { q: 'Can I keep my VSL on YouTube or S3?', a: 'Yes. That is the point. VidaPulse tracks YouTube, Vimeo, Amazon S3, Azure Blob, direct MP4 and HLS links. Nothing is uploaded.' },
+      { q: 'Can I keep my VSL on YouTube or S3?', a: 'Yes. That is the point. VidaPulse tracks YouTube, Vimeo, Dropbox, Amazon S3, Azure Blob, direct MP4 and HLS links. Nothing is uploaded.' },
       { q: 'Can I use both?', a: 'You do not need to. If a VSL is already on Vidalytics, its own analytics cover it. VidaPulse fits the videos that live elsewhere.' },
     ],
   },
@@ -112,7 +112,7 @@ const COMPARISONS = [
       },
     ],
     rows: [
-      { label: 'Do I have to upload the video?', us: 'No. Works with YouTube, Vimeo, S3, Azure Blob, MP4 and HLS.', them: 'Yes. Videos are hosted on Wistia.' },
+      { label: 'Do I have to upload the video?', us: 'No. Works with YouTube, Vimeo, Dropbox, S3, Azure Blob, MP4 and HLS.', them: 'Yes. Videos are hosted on Wistia.' },
       { label: 'Price for a small team', us: 'Growth at $79/mo billed monthly, for the account. No separate team logins yet.', them: 'Business at $79/mo billed annually, 3 users included, then $25 per extra user.' },
       { label: 'Storage and bandwidth limits', us: 'None. We do not store or serve the file.', them: 'Business includes 250 GB storage and 1 TB bandwidth a month.' },
       { label: 'Contact-level video data in your CRM', us: 'No. Viewers are anonymous.', them: 'Business + Signals at $329/mo billed annually, and Enterprise.', themWins: true },
@@ -129,7 +129,7 @@ const COMPARISONS = [
     betterWhen: 'Wistia is the better buy when you want one platform for hosting, a branded player, in-player lead capture, creation tools and deep marketing integrations, and can budget for it. Choose VidaPulse when your sales video already lives somewhere you are happy with and you only need to know where buyers leave.',
     faqs: [
       { q: 'Is VidaPulse a Wistia alternative?', a: 'Only for the analytics part. If you need hosting, a branded player and creation tools, Wistia is the right tool. If you only want retention analytics on a video you already host, VidaPulse does that job on its own.' },
-      { q: 'Do I have to move my videos?', a: 'No. VidaPulse tracks YouTube, Vimeo, S3, Azure Blob, MP4 and HLS links where they already live.' },
+      { q: 'Do I have to move my videos?', a: 'No. VidaPulse tracks YouTube, Vimeo, Dropbox, S3, Azure Blob, MP4 and HLS links where they already live.' },
       { q: 'Does VidaPulse have heatmaps like Wistia?', a: 'It has a retention curve for all viewers from the Starter plan, and a timeline for each recent viewer, with replays marked, on Growth.' },
     ],
   },
@@ -170,7 +170,7 @@ const COMPARISONS = [
       { label: 'UTM and source attribution', us: 'Yes, every UTM field, on Growth.', them: 'Check their docs.' },
       { label: 'Personal data collected about viewers', us: 'No names, emails or phones. Anonymous ID, IP address and browser details.', them: 'Identifies known viewers, which is the point for sales outreach.' },
       { label: 'Screen and webcam recording', us: 'No.', them: 'Yes, a core feature.', themWins: true },
-      { label: 'Real-time "your prospect is watching" alerts', us: 'No.', them: 'Yes.', themWins: true },
+      { label: 'Real-time "your prospect is watching" alerts', us: 'Viewer alerts while the app is open, on Growth. Viewers stay anonymous, so no names.', them: 'Yes.', themWins: true },
       { label: 'Native CRM integrations', us: 'Webhooks on Growth. No native connectors.', them: 'Salesforce and HubSpot, from the Teams plan.', themWins: true },
       { label: 'Free plan', us: 'Yes. 1 video, free forever, no card.', them: 'Yes. 5 recorded videos a month, up to 30 minutes each.', tie: true },
     ],
@@ -196,7 +196,7 @@ const COMPARISONS = [
       {
         h2: 'You do not have to choose',
         p: [
-          'VidaPulse reads Vimeo videos through the player itself, so you can keep hosting on Vimeo and add VidaPulse on top. The same goes for YouTube, S3, Azure Blob and direct files, which means one dashboard across every source.',
+          'VidaPulse reads Vimeo videos through the player itself, so you can keep hosting on Vimeo and add VidaPulse on top. The same goes for YouTube, Dropbox, S3, Azure Blob and direct files, which means one dashboard across every source.',
         ],
       },
       {
@@ -209,7 +209,7 @@ const COMPARISONS = [
       },
     ],
     rows: [
-      { label: 'Do I have to upload the video?', us: 'No. Works on Vimeo, YouTube, S3, Azure Blob, MP4 and HLS.', them: 'Yes, to Vimeo.' },
+      { label: 'Do I have to upload the video?', us: 'No. Works on Vimeo, YouTube, Dropbox, S3, Azure Blob, MP4 and HLS.', them: 'Yes, to Vimeo.' },
       { label: 'Price', us: 'Free on 1 video. Starter $29/mo, Growth $79/mo.', them: 'Creator $16/mo, Core $40/mo, Professional $120/mo billed monthly ($9, $24.50 and $71 billed yearly). Studio $400/mo, yearly only.', tie: true },
       { label: 'What you pay for', us: 'Analytics only. No storage or bandwidth, because we do not host.', them: 'Hosting: 50 GB to 10 TB of storage and 1 to 2 TB of bandwidth a month, by plan.' },
       { label: 'Engagement graph', us: 'Yes, a retention curve, from Starter.', them: 'Yes, engagement stats per video.', tie: true },
@@ -320,7 +320,7 @@ const COMPARISONS = [
     rows: [
       { label: 'Price', us: 'Free on 1 video, paid plans after.', them: 'Free.', themWins: true },
       { label: 'Video granularity', us: 'A retention curve with 101 points from start to end, plus re-watches.', them: 'video_start, video_progress at 10, 25, 50 and 75 percent, and video_complete.' },
-      { label: 'Which videos are tracked automatically', us: 'YouTube, Vimeo, S3, Azure Blob, MP4 and HLS, through the VidaPulse embed.', them: 'Only embedded YouTube videos with JS API support enabled. Anything else needs custom tagging.' },
+      { label: 'Which videos are tracked automatically', us: 'YouTube, Vimeo, Dropbox, S3, Azure Blob, MP4 and HLS, through the VidaPulse embed.', them: 'Only embedded YouTube videos with JS API support enabled. Anything else needs custom tagging.' },
       { label: 'Retention curve', us: 'Yes, from Starter.', them: 'No.' },
       { label: 'UTM attribution', us: 'Yes, on Growth.', them: 'Yes.', tie: true },
       { label: 'Whole-site analytics, funnels and Google Ads integration', us: 'No.', them: 'Yes. Their core strength.', themWins: true },

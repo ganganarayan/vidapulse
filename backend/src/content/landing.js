@@ -31,11 +31,11 @@ const DEFINITION = 'VidaPulse is sales-video analytics for B2B SaaS teams, lead-
 const FAQ = [
   {
     q: 'Is VidaPulse really free?',
-    a: 'Yes. VidaPulse is free forever on 1 video: no trial clock, no expiry, no credit card required. The free plan shows page views, plays, play rate, unique viewers and the domains your video runs on. You upgrade for more videos, the retention curve and drop-off (Starter), or traffic sources, per-viewer timelines and ad pixels (Growth).',
+    a: 'Yes. VidaPulse is free forever on 1 video: no trial clock, no expiry, no credit card required. The free plan shows page views, plays, play rate, unique viewers and the domains your video runs on. You upgrade for more videos, the retention curve and drop-off (Starter), or traffic sources, per-viewer timelines, alerts and ad pixels (Growth).',
   },
   {
     q: 'Do I have to move my video to VidaPulse?',
-    a: "No. VidaPulse isn't a video host. Your file stays where it is (YouTube, Vimeo, Amazon S3, Azure Blob, or a direct MP4 or HLS link) and there is nothing to re-upload. You do swap one thing: the embed on your page is replaced with the VidaPulse embed, which plays the same video and measures it.",
+    a: "No. VidaPulse isn't a video host. Your file stays where it is (YouTube, Vimeo, Dropbox, Amazon S3, Azure Blob, or a direct MP4 or HLS link) and there is nothing to re-upload. You do swap one thing: the embed on your page is replaced with the VidaPulse embed, which plays the same video and measures it.",
   },
   {
     q: 'How does it track without hosting my video?',
@@ -47,7 +47,7 @@ const FAQ = [
   },
   {
     q: 'Which video sources does it work with?',
-    a: 'Full watch tracking (plays, watch time, retention, drop-off) works with YouTube, Vimeo, Amazon S3, Azure Blob, direct video files such as MP4, and HLS streams. For Google Drive, Loom, Zoom, Veed and Mega links, VidaPulse records page visits, locations and devices only, because those players do not share play data.',
+    a: 'Full watch tracking (plays, watch time, retention, drop-off) works with YouTube, Vimeo, Dropbox, Amazon S3, Azure Blob, direct video files such as MP4, and HLS streams. For Google Drive, Loom, Zoom, Veed and Mega links, VidaPulse records page visits, locations and devices only, because those players do not share play data.',
   },
   {
     q: 'How is VidaPulse different from Wistia, Vidyard, or Vidalytics?',
@@ -65,8 +65,8 @@ const FAQ = [
 
 // Plans shown on the page, in order. key = pricing-service key.
 const PLANS = [
-  { key: 'starter', name: 'Starter', desc: 'Up to 10 videos: adds the retention curve, drop-off and completion rate, watch time, re-watches, and geo, device and browser breakdown.' },
-  { key: 'pro',     name: 'Growth',  desc: 'Up to 20 videos: adds the peak drop-off time and automatic insights, per-viewer watch timelines, UTM and traffic sources, funnel, CTA click tracking, CSV reports, Meta Pixel and Conversions API, webhooks, priority support.' },
+  { key: 'starter', name: 'Starter', desc: 'Up to 10 videos: adds the retention curve with the peak drop-off marked, drop-off and completion rate, watch time, re-watches, and geo, device and browser breakdown.' },
+  { key: 'pro',     name: 'Growth',  desc: 'Up to 20 videos: adds automatic insights, per-viewer watch timelines, UTM and traffic sources, funnel, CTA click tracking, CSV reports, Meta Pixel and Conversions API, webhooks, alerts, priority support.' },
   { key: 'scale',   name: 'Scale',   desc: 'Everything in Growth with more than 20 videos, for agencies. Team logins, API access and white-label are built on request.' },
 ];
 
@@ -132,15 +132,16 @@ function jsonLd() {
       '@type': 'SoftwareApplication',
       '@id': `${SITE}/#software`,
       name: 'VidaPulse',
-      description: DEFINITION + ' Paste the link to the video you already have (YouTube, Vimeo, Amazon S3, Azure Blob, or a direct MP4/HLS URL), put the embed on your page, and VidaPulse shows the play rate, how many viewers are still watching at every point, and where they drop off. No re-hosting, priced per account rather than per seat.',
+      description: DEFINITION + ' Paste the link to the video you already have (YouTube, Vimeo, Dropbox, Amazon S3, Azure Blob, or a direct MP4/HLS URL), put the embed on your page, and VidaPulse shows the play rate, how many viewers are still watching at every point, and where they drop off. No re-hosting, priced per account rather than per seat.',
       url: SITE,
       applicationCategory: 'BusinessApplication',
       applicationSubCategory: 'Video Analytics',
       operatingSystem: 'Web',
       installUrl: `${APP}/register`,
       featureList: [
-        'Retention curve: share of viewers still watching at every point',
-        'Peak drop-off time and automatic insights',
+        'Retention curve with the peak drop-off marked',
+        'Automatic insights',
+        'Alerts in the app and as browser notifications',
         'Play rate, watch time, completion rate and re-watches',
         'Unique viewers and per-viewer watch timelines',
         'UTM and traffic-source attribution',
@@ -149,7 +150,7 @@ function jsonLd() {
         'Player settings: autoplay, resume playback, speed, controls',
         'Meta Pixel, Meta Conversions API and webhooks',
         'CSV reports',
-        'Works with YouTube, Vimeo, Amazon S3, Azure Blob, MP4 and HLS',
+        'Works with YouTube, Vimeo, Dropbox, Amazon S3, Azure Blob, MP4 and HLS',
         'No re-hosting of your video',
         'One flat price per account, not per seat',
       ],

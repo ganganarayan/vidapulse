@@ -476,6 +476,7 @@
       <div class="sources-grid">
         <div class="source-chip"><span class="source-icon">&#9654;</span> YouTube</div>
         <div class="source-chip"><span class="source-icon">&#9654;</span> Vimeo</div>
+        <div class="source-chip"><span class="source-icon">&#9729;</span> Dropbox</div>
         <div class="source-chip"><span class="source-icon">&#9729;</span> Amazon S3</div>
         <div class="source-chip"><span class="source-icon">&#9729;</span> Azure Blob</div>
         <div class="source-chip"><span class="source-icon">&#127909;</span> MP4 file link</div>
@@ -495,7 +496,7 @@
         <div class="step">
           <div class="step-number">1</div>
           <h3>Paste your video link</h3>
-          <p>YouTube, Vimeo, Amazon S3, Azure Blob, or a direct MP4 or HLS link. Nothing is uploaded.</p>
+          <p>YouTube, Vimeo, Dropbox, Amazon S3, Azure Blob, or a direct MP4 or HLS link. Nothing is uploaded.</p>
         </div>
         <div class="step">
           <div class="step-number">2</div>
@@ -547,20 +548,20 @@
       <h2 class="heading">What the app shows you, plan by plan</h2>
       <p class="subtext">Where attention holds, where it breaks, who stayed, and which traffic they came from.</p>
       <div class="features-grid">
-        <div class="feature-card"><div class="feature-icon">&#9654;</div><h3>Plays and page views</h3><p>Every page view and every play, wherever the video is embedded.</p><span class="feature-plan">Free</span></div>
-        <div class="feature-card"><div class="feature-icon">&#128293;</div><h3>Play rate</h3><p>What share of page visitors actually press play.</p><span class="feature-plan">Free</span></div>
+        <div class="feature-card"><div class="feature-icon">&#9654;</div><h3>Plays and play rate</h3><p>Every page view and play, and what share of visitors press play.</p><span class="feature-plan">Free</span></div>
         <div class="feature-card"><div class="feature-icon">&#128100;</div><h3>Unique viewers</h3><p>Returning viewers are counted once, with an anonymous ID.</p><span class="feature-plan">Free</span></div>
         <div class="feature-card"><div class="feature-icon">&#127760;</div><h3>Domain tracking</h3><p>Which websites your embed is running on.</p><span class="feature-plan">Free</span></div>
         <div class="feature-card"><div class="feature-icon">&#128073;</div><h3>Timed CTA buttons</h3><p>Up to 3 buttons on the video, each showing at the second you choose. Click counts are on Growth.</p><span class="feature-plan">Free</span></div>
         <div class="feature-card"><div class="feature-icon">&#9881;</div><h3>Player settings</h3><p>Autoplay, resume playback, speed, seek bar, skip and loop, set per video.</p><span class="feature-plan">Free</span></div>
         <div class="feature-card"><div class="feature-icon">&#9201;</div><h3>Watch time and completion</h3><p>Average time watched, completion rate, drop-off rate and re-watches.</p><span class="feature-plan">Starter</span></div>
-        <div class="feature-card"><div class="feature-icon">&#128200;</div><h3>Retention curve</h3><p>The share of viewers still watching at each point, from start to end.</p><span class="feature-plan">Starter</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128200;</div><h3>Retention curve</h3><p>The share of viewers still watching at each point, with the biggest drop marked.</p><span class="feature-plan">Starter</span></div>
         <div class="feature-card"><div class="feature-icon">&#128241;</div><h3>Location, device, browser</h3><p>Where your viewers are and what they watch on.</p><span class="feature-plan">Starter</span></div>
-        <div class="feature-card"><div class="feature-icon">&#127919;</div><h3>Peak drop-off and insights</h3><p>The time of the biggest drop, rewatched moments and other findings, worked out for you.</p><span class="feature-plan">Growth</span></div>
+        <div class="feature-card"><div class="feature-icon">&#127919;</div><h3>Automatic insights</h3><p>Drop-off moments, rewatched parts and top sources, worked out for you.</p><span class="feature-plan">Growth</span></div>
         <div class="feature-card"><div class="feature-icon">&#128101;</div><h3>Viewer timelines</h3><p>What each recent anonymous viewer watched and replayed, on one line.</p><span class="feature-plan">Growth</span></div>
         <div class="feature-card"><div class="feature-icon">&#128279;</div><h3>Traffic sources</h3><p>Visits by UTM campaign, ad set, ad and referrer.</p><span class="feature-plan">Growth</span></div>
         <div class="feature-card"><div class="feature-icon">&#128202;</div><h3>Watch funnel</h3><p>Landed, started, reached 50%, completed.</p><span class="feature-plan">Growth</span></div>
         <div class="feature-card"><div class="feature-icon">&#128640;</div><h3>Meta Pixel and webhooks</h3><p>Send view, 25, 50, 75, 100% and CTA click events to Meta (Pixel and Conversions API) or your own URL.</p><span class="feature-plan">Growth</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128276;</div><h3>Alerts</h3><p>Traffic spike, new domain, viewer finished, CTA click, weekly digest. In the app, and as browser notifications while it is open.</p><span class="feature-plan">Growth</span></div>
         <div class="feature-card"><div class="feature-icon">&#128196;</div><h3>CSV reports</h3><p>Download metrics, viewer journeys and the events log.</p><span class="feature-plan">Growth</span></div>
       </div>
     </div>
@@ -609,7 +610,7 @@
           <ul class="plan-features">
             <li><span class="check">&#10003;</span> Up to 10 videos</li>
             <li><span class="check">&#10003;</span> Everything in Free</li>
-            <li><span class="check">&#10003;</span> Retention curve</li>
+            <li><span class="check">&#10003;</span> Retention curve with peak drop-off</li>
             <li><span class="check">&#10003;</span> Drop-off &amp; completion rate</li>
             <li><span class="check">&#10003;</span> Watch time &amp; re-watches</li>
             <li><span class="check">&#10003;</span> Geo, device &amp; browser</li>
@@ -630,11 +631,12 @@
           <ul class="plan-features">
             <li><span class="check">&#10003;</span> Up to 20 videos</li>
             <li><span class="check">&#10003;</span> Everything in Starter</li>
-            <li><span class="check">&#10003;</span> Peak drop-off time &amp; insights</li>
+            <li><span class="check">&#10003;</span> Automatic insights</li>
             <li><span class="check">&#10003;</span> Viewer timelines</li>
             <li><span class="check">&#10003;</span> UTM &amp; traffic sources</li>
             <li><span class="check">&#10003;</span> Watch funnel &amp; CTA clicks</li>
             <li><span class="check">&#10003;</span> Meta Pixel, Conversions API, webhooks</li>
+            <li><span class="check">&#10003;</span> Alerts in the app and browser</li>
             <li><span class="check">&#10003;</span> CSV reports</li>
             <li><span class="check">&#10003;</span> Priority support</li>
           </ul>

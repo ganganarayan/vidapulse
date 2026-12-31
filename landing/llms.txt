@@ -2,7 +2,7 @@
 
 > Sales-video analytics for businesses that run paid or owned traffic to a VSL, demo, or application video. VidaPulse shows where buyers stop watching, on the video you already have, without re-hosting it.
 
-Paste the link to a video you already run (YouTube, Vimeo, Amazon S3, Azure Blob, or a direct MP4 or HLS link), copy the VidaPulse embed onto your page, and VidaPulse reports the play rate, the retention curve, drop-off, watch time and traffic sources. The file is never uploaded or moved. One flat price per account rather than per seat.
+Paste the link to a video you already run (YouTube, Vimeo, Dropbox, Amazon S3, Azure Blob, or a direct MP4 or HLS link), copy the VidaPulse embed onto your page, and VidaPulse reports the play rate, the retention curve, drop-off, watch time and traffic sources. The file is never uploaded or moved. One flat price per account rather than per seat.
 
 How it differs: video hosts such as Wistia, Vidyard and Vidalytics need the video uploaded to them before they can report on it. VidaPulse plays the same video from where it already lives and measures it.
 
@@ -17,21 +17,22 @@ On every plan, including Free:
 
 Starter adds:
 
-- **Retention curve**: the share of viewers still watching at 101 points from start to end.
+- **Retention curve**: the share of viewers still watching at 101 points from start to end, with the peak drop-off time marked.
 - **Watch time, completion rate, drop-off rate and re-watches**.
 - **Location, device and browser**.
 
 Growth adds:
 
-- **Peak drop-off time and automatic insights**: rule-based findings such as the biggest drop and rewatched moments.
+- **Automatic insights**: rule-based findings such as the biggest drop and rewatched moments.
 - **Viewer timelines**: what each recent anonymous viewer watched and replayed.
 - **Traffic sources**: utm_source, utm_medium, utm_campaign, utm_term, utm_content and referrer.
 - **Watch funnel**: landed, started, reached 50%, completed.
 - **CTA click tracking**, **CSV reports**, **Meta Pixel and Meta Conversions API** events, and **webhooks**.
+- **Alerts**: nine switches (traffic spike, new domain, viewer finished, CTA click, weekly digest and more), shown in the app and as browser notifications while the app is open. No email alerts.
 
 ## Supported video sources
 
-- **Full watch tracking**: YouTube, Vimeo, Amazon S3, Azure Blob Storage, direct video files such as MP4, HLS streams.
+- **Full watch tracking**: YouTube, Vimeo, Dropbox, Amazon S3, Azure Blob Storage, direct video files such as MP4, HLS streams.
 - **Page visits, locations and devices only (no play data)**: Google Drive, Loom, Zoom, Veed, Mega.
 
 ## Pricing
@@ -39,7 +40,7 @@ Growth adds:
 Priced per account, not per seat. Every plan starts on the free plan. Prices in USD, charged at the plan price. Visitors in India see and pay INR: Starter ₹1,499, Growth ₹3,999, Scale ₹9,999 per month, + 18% GST added at checkout. Yearly billing is 10 times the monthly price (2 months free).
 
 - **Free, $0 forever**: 1 video. Page views, plays, play rate, unique viewers, domains, player settings, timed CTA buttons. No credit card, no expiry.
-- **Starter, $29/month**: up to 10 videos. Adds the retention curve, drop-off and completion rate, watch time, re-watches, location, device and browser, email support.
+- **Starter, $29/month**: up to 10 videos. Adds the retention curve with the peak drop-off marked, drop-off and completion rate, watch time, re-watches, location, device and browser, email support.
 - **Growth, $79/month (most popular)**: up to 20 videos. Adds everything listed under Growth above, and priority support.
 - **Scale, $199/month**: more than 20 videos, by contacting support@vidapulse.io. Team logins, API access and white-label are built on request.
 
