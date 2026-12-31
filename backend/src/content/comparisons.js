@@ -58,7 +58,7 @@ const COMPARISONS = [
           'No re-upload: the video file stays with the host you use now',
           'No billing tied to plays or bandwidth: one flat price per account',
           'The same dashboard across YouTube, Vimeo, S3, Azure Blob, MP4 and HLS sources',
-          'UTM and source attribution per viewer, so you see which ad set produced the people who stayed (Growth)',
+          'UTM and source attribution per viewer, so you see visits by campaign, ad set and ad, and how each source watches (Growth)',
         ],
       },
     ],
@@ -156,7 +156,7 @@ const COMPARISONS = [
         h2: 'What a funnel team gets from VidaPulse',
         bullets: [
           'A retention curve and drop-off across every viewer',
-          'UTM attribution, so you see which campaign produced the viewers who stayed',
+          'UTM attribution, so you see visits by campaign and how each traffic source watches',
           'No migration: works on the video you already host',
           'One flat price for the account, not per seat',
         ],
@@ -223,7 +223,7 @@ const COMPARISONS = [
     betterWhen: 'Vimeo is the better buy when you need a host: a reliable ad-free player, privacy settings, live streaming and review tools. Its stats are enough if you only want views and engagement on Vimeo videos. Add VidaPulse when the video is part of a paid funnel and you need traffic sources and CTA clicks.',
     faqs: [
       { q: 'Does VidaPulse work with Vimeo videos?', a: 'Yes. Keep hosting on Vimeo, paste the link into VidaPulse and use its embed on your page. Nothing is re-uploaded.' },
-      { q: 'Is Vimeo analytics enough for a VSL?', a: 'It tells you how the video is watched. It does not tell you which ad produced the viewers who stayed, or whether they clicked your CTA. That is the gap VidaPulse fills.' },
+      { q: 'Is Vimeo analytics enough for a VSL?', a: 'It tells you how the video is watched. It does not tell you which campaign sent each viewer, or whether they clicked your CTA. That is the gap VidaPulse fills.' },
     ],
   },
   {
