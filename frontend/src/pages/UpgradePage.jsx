@@ -6,6 +6,7 @@ import AppLayout from '../components/AppLayout';
 import { startSubscriptionCheckout } from '../lib/razorpayCheckout';
 import BillingCycleToggle from '../components/upgrade/BillingCycleToggle';
 import { getLockColor } from '../components/PlanTierBadge';
+import { PLAN_FEATURES } from '../lib/planFeatures';
 
 /**
  * UpgradePage — /upgrade
@@ -100,13 +101,7 @@ export default function UpgradePage() {
                 tagline     = "Forever free — no credit card"
                 price       = {upgradeData?.currency === 'INR' ? '₹0' : '$0'}
                 priceSuffix = "forever"
-                features    = {[
-                  '3 videos',
-                  'Basic analytics (plays, viewers)',
-                  'Engagement heatmap preview',
-                  'Share & embed player',
-                  'Community support',
-                ]}
+                features    = {PLAN_FEATURES.free}
                 current     = {currentPlan === 'free'}
                 canUpgrade  = {false}
                 accent      = "gray"
@@ -119,14 +114,7 @@ export default function UpgradePage() {
                 tagline          = "For creators growing their audience"
                 price            = {labelFor('starter', 29)}
                 priceSuffix      = {paidSuffix}
-                features         = {[
-                  '10 videos',
-                  'Full analytics dashboard',
-                  'Viewer stories',
-                  'Drop-off rate & watch time',
-                  'Traffic sources & geography',
-                  'Priority email support',
-                ]}
+                features         = {PLAN_FEATURES.starter}
                 current          = {currentPlan === 'starter'}
                 canUpgrade       = {upgradeOptions.includes('starter')}
                 onUpgrade        = {() => handleUpgrade('starter')}
@@ -137,19 +125,11 @@ export default function UpgradePage() {
               {/* Pro plan */}
               <PlanCard
                 planKey          = "pro"
-                name             = "Pro"
+                name             = "Growth"
                 tagline          = "For any serious business, B2B or B2C, to scale through video marketing"
                 price            = {labelFor('pro', 79)}
                 priceSuffix      = {paidSuffix}
-                features         = {[
-                  '20 videos',
-                  'All Starter features',
-                  'Engagement heatmap (full)',
-                  'CTA tracking & conversion',
-                  'AI-powered video insights',
-                  'Custom player branding',
-                  'Dedicated support',
-                ]}
+                features         = {PLAN_FEATURES.pro}
                 current          = {currentPlan === 'pro' || currentPlan === 'admin_lifetime'}
                 canUpgrade       = {upgradeOptions.includes('pro')}
                 onUpgrade        = {() => handleUpgrade('pro')}

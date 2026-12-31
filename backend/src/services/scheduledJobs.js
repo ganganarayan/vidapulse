@@ -20,6 +20,11 @@
  *                                       and haven't converted to paid
  *                                       (weekly cap in emitEvent: fires max 1×/7 days)
  *
+ *   alert_rules          every hour   — traffic spike, viral moment, play rate and
+ *                                       weekly digest alerts (alertService)
+ *
+ *   pending_videos       every hour   — settles videos left on "processing"
+ *
  * ── Startup stagger ──────────────────────────────────────────────────────
  *   online_cleanup  : immediate (runs the moment start() is called)
  *   insight_batch   : 2 min after start (avoids stampede with webhookSender)
@@ -35,6 +40,8 @@ const { emitEvent }     = require('./behavioralEventService');
 const { purgeUsers }    = require('./purgeService');
 const insightEngine     = require('./insightEngine');
 const viewerStoryEngine = require('./viewerStoryEngine');
+const alertService      = require('./alertService');
+const { resolvePendingVideos } = require('./videoSource');
 
 // ── Intervals ─────────────────────────────────────────────────────────────
 const ONLINE_CLEANUP_MS    = 3  * 60_000;   // 3 minutes
@@ -85,8 +92,10 @@ function start() {
 
   // ── hourly jobs: starts after 5 min delay ─────────────────────────────
   _timers.push(setTimeout(() => {
-    _run(_jobHourly);
-    _timers.push(setInterval(() => _run(_jobHourly), HOURLY_JOBS_MS));
+    for (const job of [_jobHourly, _jobAlertRules, _jobPendingVideos]) {
+      _run(job);
+      _timers.push(setInterval(() => _run(job), HOURLY_JOBS_MS));
+    }
   }, HOURLY_JOBS_DELAY));
 
   // ── daily stats backfill: starts after 10 min delay ───────────────────
@@ -442,6 +451,9 @@ async function _jobAutoPurge() {
   const purged = await purgeUsers(ids, 'deactivated_180d');
   logger.warn(`[scheduledJobs] auto_purge — purged ${purged} account(s) deactivated > ${PURGE_AFTER_DEACTIVATION_DAYS} days (data destroyed, logs kept)`);
 }
+
+async function _jobAlertRules()    { await alertService.runScheduledRules(); }
+async function _jobPendingVideos() { await resolvePendingVideos(pool); }
 
 /**
  * Returns the current status of background jobs managed by this module.

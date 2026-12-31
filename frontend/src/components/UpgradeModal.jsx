@@ -4,6 +4,7 @@ import { useAuth }           from '../contexts/AuthContext';
 import { startSubscriptionCheckout } from '../lib/razorpayCheckout';
 import api                   from '../lib/api';
 import BillingCycleToggle, { priceLabelFor } from './upgrade/BillingCycleToggle';
+import { PLAN_FEATURES } from '../lib/planFeatures';
 import { getLockColor, planDisplayName } from './PlanTierBadge';
 
 // Plan color: Starter=#00FFFF  Growth=#F59E0B  (single source of truth)
@@ -23,33 +24,6 @@ function planColor(planKey) { return getLockColor(planKey); }
  *
  * Rendered once in App.jsx above all routes.
  */
-
-const PLAN_FEATURES = {
-  starter: [
-    'Up to 10 videos',
-    'Drop-off point & engagement heatmap',
-    'Avg. time watched',
-    'Geography, device & browser',
-    'Total plays, play rate & unique visitors',
-    'Email support',
-  ],
-  pro: [
-    'Up to 20 videos',
-    'Everything in Starter',
-    'UTM & source segmentation',
-    'Conversion tracking & funnels',
-    'Server-side pixel forwarding',
-    'Video comparison & AI insights',
-    'Priority support',
-  ],
-  scale: [
-    'Everything in Growth',
-    'Multi-user access',
-    'API access',
-    'White-label reports',
-    'Priority support',
-  ],
-};
 
 export default function UpgradeModal() {
   const { upgradeTarget, hideUpgrade } = useUpgrade();

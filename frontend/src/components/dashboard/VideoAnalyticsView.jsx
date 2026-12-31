@@ -112,7 +112,7 @@ function fmtSeconds(secs) {
 
 const PLATFORM_LABELS = {
   youtube: 'YouTube', vimeo: 'Vimeo', loom: 'Loom', zoom: 'Zoom',
-  google_drive: 'Google Drive', dropbox: 'Dropbox',
+  google_drive: 'Google Drive', dropbox: 'Dropbox', onedrive: 'OneDrive',
   mp4_direct: 'Direct video', hls_stream: 'HLS stream', other: 'Video',
 };
 

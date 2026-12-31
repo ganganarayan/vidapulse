@@ -43,6 +43,7 @@ const { pool }                = require('../config/database');
 const logger                  = require('../config/logger');
 const { emitEvent }           = require('./behavioralEventService');
 const env                     = require('../config/env');
+const { peakDropoff, PEAK_START_PCT } = require('./videoAnalytics');
 
 // ── Minimum session counts before a rule fires ────────────────────────────
 const MIN_SESSIONS_BASIC     = 5;   // play_rate, domain
@@ -667,31 +668,19 @@ async function _ruleHeatmap(videoId, video) {
   const pctToSec = (p) => Math.round(durationS > 0 ? (p / 100) * durationS : p);
 
   // ── drop_off_moment: steepest fall in retention, past the intro bounce ──
-  // The first ~5% always sheds "never really started" viewers (not an editing
-  // insight), so we look beyond it for the percent with the largest retained-
-  // viewer loss. From the monotonic survival curve, so it can never be fabricated.
-  const DROP_START_PCT = 5;
-  let maxDrop = 0;
-  let dropPctPoint = null;
-  for (let p = DROP_START_PCT + 1; p <= 100; p++) {
-    const lostPct = ((survival[p - 1] - survival[p]) / peakR) * 100;
-    if (lostPct > maxDrop) { maxDrop = lostPct; dropPctPoint = p; }
-  }
-
-  if (dropPctPoint !== null && maxDrop >= 15 && durationS > 0) {
-    const dropSecond   = pctToSec(dropPctPoint);
-    const retentionPct = Math.round((survival[dropPctPoint] / peakR) * 100);
-
+  // Same calculation as the peak drop-off marker on the retention chart.
+  const peak = peakDropoff(pctRows, durationS);
+  if (peak) {
     results.push({
       insight_type    : 'drop_off_moment',
-      severity        : maxDrop >= 40 ? 'critical' : 'warning',
-      timestamp_seconds: dropSecond,
-      headline        : `${Math.round(maxDrop)}% of viewers leave around the ${_formatSeconds(dropSecond)} mark`,
+      severity        : peak.pct_lost >= 40 ? 'critical' : 'warning',
+      timestamp_seconds: peak.second,
+      headline        : `${peak.pct_lost}% of viewers leave around the ${_formatSeconds(peak.second)} mark`,
       body            : 'This is the point where your retention falls the fastest. Something here — a transition, a topic shift, pacing, or a technical issue — is causing people to stop watching.',
       action_prompt   : 'Watch your video from 30 seconds before this point. Look for a slow section, an awkward cut, or a moment where the value delivery stalls.',
-      metric_value    : Math.round(maxDrop),
+      metric_value    : peak.pct_lost,
       metric_label    : '% viewers lost at this moment',
-      data_snapshot   : { second: dropSecond, drop_pct: Math.round(maxDrop), retention_pct: retentionPct, peak_viewers: peakR },
+      data_snapshot   : { second: peak.second, drop_pct: peak.pct_lost, retention_pct: peak.pct_left, peak_viewers: peak.players },
     });
   }
 
@@ -728,7 +717,7 @@ async function _ruleHeatmap(videoId, video) {
   if (durationS > 0) {
     const floorR = peakR * 0.1;
     let gonePctPoint = null;
-    for (let p = DROP_START_PCT; p <= 100; p++) {
+    for (let p = PEAK_START_PCT; p <= 100; p++) {
       if (survival[p] < floorR) { gonePctPoint = p; break; }
     }
     if (gonePctPoint !== null) {

@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../lib/api';
+import { videoError } from '../lib/videoError';
 import { useAuth } from '../contexts/AuthContext';
 import { VideoSidebar } from '../components/AppLayout';
 import VideoAnalyticsView from '../components/dashboard/VideoAnalyticsView';
@@ -38,7 +39,7 @@ const POLL_INTERVAL_MS      = 3_000;
 
 const PLATFORM_LABELS = {
   youtube: 'YouTube', vimeo: 'Vimeo', loom: 'Loom', zoom: 'Zoom',
-  google_drive: 'Google Drive', dropbox: 'Dropbox',
+  google_drive: 'Google Drive', dropbox: 'Dropbox', onedrive: 'OneDrive',
   mp4_direct: 'Direct MP4', hls_stream: 'HLS Stream', other: 'Video',
 };
 
@@ -69,7 +70,7 @@ export default function VideoDetail() {
           setViewState('ready');        // return visit — no animation
           setAnimateIn(false);
         } else if (v.processing_status === 'failed') {
-          setFetchError('Video processing failed. Please try again.');
+          setFetchError(videoError(v.processing_error)?.help ?? 'Video processing failed. Please try again.');
           setViewState('error');
         } else {
           setViewState('processing');   // first visit — animation on completion

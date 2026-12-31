@@ -71,6 +71,9 @@ router.get('/:videoId', async (req, res) => {
 
     if (!video) return res.status(404).send(errorPage('Video not found'));
 
+    if (video.processing_status === 'failed') {
+      return res.status(200).type('html').send(errorPage('This video is not available.'));
+    }
     if (video.processing_status !== 'completed') {
       return res.status(200).type('html').send(loadingPage(video.title));
     }
@@ -713,7 +716,7 @@ function buildEmbedPage(video, videoUrl, apiBase, ps = {}, tracking = {}) {
   }
 
   // ── HLS / MP4 / S3 / Azure (direct video) ───────────────────────────
-  else if (['hls_stream','mp4_direct','amazon_s3','azure_blob'].includes(source_type)) {
+  else if (['hls_stream','mp4_direct','amazon_s3','azure_blob','dropbox'].includes(source_type)) {
     const isHls = source_type === 'hls_stream';
     const hasBar = showSeekBar || showTimeOnly || showSpeed || showFullscreen || showVolumeControl;
 

@@ -102,6 +102,46 @@ function topDropoffs(curve, n = 5) {
   return drops.slice(0, n);
 }
 
+const PEAK_MIN_PLAYERS = 10; // fewer players than this is noise
+const PEAK_START_PCT   = 5;  // the first 5% always sheds "never really started" viewers
+const PEAK_MIN_LOST    = 15; // smaller falls are ordinary decay, not a moment
+
+/**
+ * The peak drop-off: the single percent of the runtime where retention falls
+ * fastest. Null when there are too few players, no clear fall, or no duration.
+ * Shared by the dashboard marker (Starter and above) and the drop_off_moment
+ * insight (Growth), so both name the same moment.
+ *
+ * @returns {null | {second:number, pct_lost:number, pct_left:number, players:number}}
+ */
+function peakDropoff(pctRows, durationSeconds) {
+  const counts = new Array(101).fill(0);
+  let players = 0;
+  for (const r of pctRows) {
+    const n = Number(r.cnt) || 0;
+    counts[Math.max(0, Math.min(100, Number(r.bucket) || 0))] += n;
+    players += n;
+  }
+  if (players < PEAK_MIN_PLAYERS || !(durationSeconds > 0)) return null;
+
+  const reached = new Array(101).fill(0); // players who got at least p% in
+  for (let p = 100, c = 0; p >= 0; p--) { c += counts[p]; reached[p] = c; }
+
+  let lost = 0;
+  let at   = null;
+  for (let p = PEAK_START_PCT + 1; p <= 100; p++) {
+    const d = ((reached[p - 1] - reached[p]) / players) * 100;
+    if (d > lost) { lost = d; at = p; }
+  }
+  if (at === null || lost < PEAK_MIN_LOST) return null;
+  return {
+    second  : Math.round((at / 100) * durationSeconds),
+    pct_lost: Math.round(lost),
+    pct_left: Math.round((reached[at] / players) * 100),
+    players,
+  };
+}
+
 /**
  * The dashboard's embed snippet (frontend/src/lib/embed.js, default variant):
  * a plain, script-free responsive iframe.
@@ -120,5 +160,6 @@ function embedSnippet(videoId, origin) {
 }
 
 module.exports = {
-  getSessionStats, getMaxPctCounts, buildRetentionCurve, downsample, topDropoffs, embedSnippet,
+  getSessionStats, getMaxPctCounts, buildRetentionCurve, downsample, topDropoffs,
+  peakDropoff, PEAK_START_PCT, embedSnippet,
 };

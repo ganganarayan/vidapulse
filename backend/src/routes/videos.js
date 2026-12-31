@@ -20,6 +20,7 @@ const { requireAuth }            = require('../middleware/requireAuth');
 const { planGate, videoLimitGate } = require('../middleware/planGate');
 const { emitEvent }              = require('../services/behavioralEventService');
 const { fetchDuration }          = require('../services/durationService');
+const { detectSourceType, resolveSource, resolvePendingVideo } = require('../services/videoSource');
 const { DEFAULT_EVENT_MAPPING }  = require('../tracking/trackingService');
 const { normalizeMetaEvents }    = require('../tracking/metaEvents');
 const trackingRegistry           = require('../events/registry');
@@ -28,53 +29,6 @@ const videoAnalytics             = require('../services/videoAnalytics');
 // ─────────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────
-
-/**
- * Sources that need no server-side URL resolution — the original URL IS the
- * playable URL. Processing is considered immediately complete for all of these.
- *
- * IFRAME_SOURCES   — embedded via <iframe> (YouTube, Vimeo, …)
- * DIRECT_SOURCES   — played directly by the browser (<video> or HLS.js)
- *
- * Both sets are marked processing_status = 'completed' on creation.
- * Only sources outside both sets (dropbox, onedrive, other) are queued for
- * async resolution by a background worker.
- */
-const IFRAME_SOURCES  = new Set(['youtube', 'vimeo', 'loom', 'zoom', 'google_drive']);
-const DIRECT_SOURCES  = new Set(['hls_stream', 'mp4_direct', 'amazon_s3', 'azure_blob']);
-// Sources that need server-side URL resolution at creation time
-const RESOLVE_SOURCES = new Set(['veed', 'mega']);
-
-/**
- * Detect the source_type ENUM value from a video URL.
- * Must match the video_source_type ENUM in the database.
- */
-function detectSourceType(rawUrl) {
-  try {
-    const { hostname, pathname } = new URL(rawUrl);
-    const host = hostname.replace(/^www\./, '').toLowerCase();
-
-    if (host === 'youtube.com' || host === 'youtu.be')      return 'youtube';
-    if (host === 'vimeo.com')                                return 'vimeo';
-    if (host === 'loom.com' || host.endsWith('.loom.com'))  return 'loom';
-    if (host === 'zoom.us'  || host.endsWith('.zoom.us'))   return 'zoom';
-    if (host === 'drive.google.com')                         return 'google_drive';
-    if (host === 'dropbox.com')                              return 'dropbox';
-    if (host === 'onedrive.live.com' || host === '1drv.ms') return 'onedrive';
-    if (host.endsWith('.amazonaws.com') || host === 's3.amazonaws.com') return 'amazon_s3';
-    if (host.endsWith('.blob.core.windows.net'))             return 'azure_blob';
-    if (host === 'veed.io' || host.endsWith('.veed.io'))    return 'veed';
-    if (host === 'mega.nz')                                  return 'mega';
-
-    const ext = pathname.split('.').pop().toLowerCase();
-    if (['mp4', 'webm', 'mov', 'avi', 'mkv', 'flv'].includes(ext)) return 'mp4_direct';
-    if (['m3u8', 'm3u'].includes(ext))                               return 'hls_stream';
-
-    return 'other';
-  } catch {
-    return 'other';
-  }
-}
 
 /**
  * Generate a human-readable default title from the URL when the user
@@ -92,6 +46,7 @@ function generateDefaultTitle(rawUrl) {
     if (host === 'zoom.us'  || host.endsWith('.zoom.us'))  return 'Zoom Recording';
     if (host === 'drive.google.com')                    return 'Google Drive Video';
     if (host === 'dropbox.com')                         return 'Dropbox Video';
+    if (host === 'onedrive.live.com' || host === '1drv.ms') return 'OneDrive Video';
     if (host === 'veed.io' || host.endsWith('.veed.io')) return 'Veed Video';
     if (host === 'mega.nz')                              return 'Mega Video';
 
@@ -109,67 +64,6 @@ function generateDefaultTitle(rawUrl) {
     return 'My Video';
   } catch {
     return 'My Video';
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────
-// URL resolvers for veed.io and mega.nz
-// Returns { playableUrl, notPublic }
-// ─────────────────────────────────────────────────────────────────────────
-
-const RESOLVE_TIMEOUT_MS = 6000;
-
-async function resolveVeedUrl(url) {
-  try {
-    const { pathname } = new URL(url);
-    // Accept /view/UUID or /view/UUID/any-title-slug
-    const match = pathname.match(/\/view\/([a-f0-9-]{8,})/i);
-    if (!match) return { playableUrl: null, notPublic: true };
-
-    const videoId  = match[1];
-    const embedUrl = `https://www.veed.io/embed/${videoId}`;
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), RESOLVE_TIMEOUT_MS);
-    try {
-      const resp = await fetch(url, {
-        method : 'GET',
-        signal : controller.signal,
-        redirect: 'follow',
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; VidaPulse/1.0; +https://vidapulse.com)' },
-      });
-      clearTimeout(timer);
-      // Veed redirects private/workspace videos to /workspaces or /login
-      const finalUrl = resp.url || '';
-      const notPublic = !resp.ok || finalUrl.includes('/workspaces') || finalUrl.includes('/login');
-      return { playableUrl: embedUrl, notPublic };
-    } catch {
-      clearTimeout(timer);
-      // Network error or timeout — flag not_public so user sees the warning
-      return { playableUrl: embedUrl, notPublic: true };
-    }
-  } catch {
-    return { playableUrl: null, notPublic: true };
-  }
-}
-
-function resolveMegaUrl(url) {
-  try {
-    const parsed = new URL(url);
-    // Supported path forms: /file/HASH, /video/HASH, /embed/HASH
-    const pathMatch = parsed.pathname.match(/\/(file|video|embed)\/([A-Za-z0-9_-]+)/);
-    if (!pathMatch) return { playableUrl: null, notPublic: true };
-
-    const fileId = pathMatch[2];
-    const key    = parsed.hash; // '#KEY' — needed for client-side decryption
-
-    // Without the decryption key the file is completely inaccessible
-    if (!key || key.length < 5) return { playableUrl: null, notPublic: true };
-
-    const embedUrl = `https://mega.nz/embed/${fileId}${key}`;
-    return { playableUrl: embedUrl, notPublic: false };
-  } catch {
-    return { playableUrl: null, notPublic: true };
   }
 }
 
@@ -258,7 +152,7 @@ router.get('/', requireAuth, async (req, res, next) => {
 //   1. Validates URL format
 //   2. Checks plan video limit (videoLimitGate middleware)
 //   3. Detects source_type from URL
-//   4. Inserts video + processing job
+//   4. Resolves the playable URL and inserts the video
 //   5. Stamps users.first_video_id if this is the user's first video
 //   6. Emits first_video_added behavioral event (non-blocking)
 //
@@ -307,7 +201,7 @@ router.post('/', requireAuth, videoLimitGate, async (req, res, next) => {
 
 /**
  * Create a video for a user: source detection, URL resolution, duration,
- * insert, processing job, first-video stamp + event. Input must already have
+ * insert, first-video stamp + event. Input must already have
  * passed createVideoSchema and the plan's video limit. Shared by
  * POST /api/videos and the internal MCP add_video tool.
  *
@@ -319,30 +213,10 @@ async function createVideoForUser(userId, { url, title }) {
   const sourceType     = detectSourceType(url);
   const videoTitle     = (title?.trim()) || generateDefaultTitle(url);
 
-  // Sources that need no server-side processing: mark as completed
-  // immediately so the frontend skips the animation and shows the dashboard.
-  const isIframe   = IFRAME_SOURCES.has(sourceType);
-  const isDirect   = DIRECT_SOURCES.has(sourceType);
-  const isResolve  = RESOLVE_SOURCES.has(sourceType);
-
-  let processingStatus = 'pending';
-  let processingError  = null;
-  let playableUrl      = null;
-  let usingIframe      = isIframe;
-
-  if (isIframe || isDirect) {
-    processingStatus = 'completed';
-    playableUrl      = url;
-  } else if (isResolve) {
-    const resolved = sourceType === 'veed'
-      ? await resolveVeedUrl(url)
-      : resolveMegaUrl(url);
-
-    playableUrl      = resolved.playableUrl;
-    processingStatus = resolved.notPublic ? 'failed' : 'completed';
-    processingError  = resolved.notPublic ? 'not_public' : null;
-    usingIframe      = !resolved.notPublic;
-  }
+  // Settled here, at creation: 'completed' with a playable URL, or 'failed'
+  // with a processing_error the app explains. Never left 'pending'.
+  const { processingStatus, processingError, playableUrl, usingIframe } =
+    await resolveSource(url, sourceType);
 
   // ── Fetch duration (non-blocking, best-effort) ────────────────────────
   // Run before the INSERT so the value is available immediately in the
@@ -373,16 +247,6 @@ async function createVideoForUser(userId, { url, title }) {
   );
 
   logger.info(`[videos] Created video ${video.id} (${sourceType}) for user ${userId}`);
-
-  // ── Queue processing job (non-blocking) ───────────────────────────────
-  // A future background worker will resolve the playable URL + metadata.
-  pool.query(
-    `INSERT INTO video_processing_jobs (video_id, job_type, status)
-     VALUES ($1, 'initial_resolve', 'pending')`,
-    [video.id]
-  ).catch(err =>
-    logger.error(`[videos] Failed to queue processing job for ${video.id}: ${err.message}`)
-  );
 
   // ── Stamp first_video_id on the user (non-blocking) ───────────────────
   pool.query(
@@ -565,31 +429,11 @@ router.get('/:id', requireAuth, async (req, res, next) => {
 
     let video = rows[0];
 
-    // Self-heal: if a directly-playable source is stuck in 'pending' (created
-    // before DIRECT_SOURCES was introduced), promote it to 'completed' now so
-    // the frontend skips the processing animation on this and every future visit.
-    if (
-      video.processing_status === 'pending' &&
-      (IFRAME_SOURCES.has(video.source_type) || DIRECT_SOURCES.has(video.source_type))
-    ) {
-      const { rows: [healed] } = await pool.query(
-        `UPDATE videos
-         SET processing_status = 'completed',
-             playable_url      = COALESCE(playable_url, original_url),
-             updated_at        = NOW()
-         WHERE id = $1
-         RETURNING id, title, description, original_url, source_type, playable_url,
-                   thumbnail_url, duration_seconds, total_plays, unique_viewers,
-                   avg_watch_pct, processing_status, processing_error,
-                   insight_status, insight_generated_at, story_status, story_generated_at,
-                   primary_drop_off_second, primary_drop_off_pct,
-                   is_archived, created_at, updated_at`,
-        [video.id]
-      );
-      if (healed) {
-        logger.info(`[videos] self-healed processing_status for ${video.id} (${video.source_type})`);
-        video = healed;
-      }
+    // Self-heal: a video still 'pending' was added before its source could be
+    // resolved at creation. Settle it now so the page stops waiting.
+    if (video.processing_status === 'pending') {
+      const settled = await resolvePendingVideo(pool, video);
+      if (settled) video = { ...video, ...settled };
     }
 
     // ── Self-heal missing duration (fire-and-forget) ──────────────────────
@@ -747,13 +591,7 @@ router.post('/:id/recheck', requireAuth, async (req, res, next) => {
       [req.params.id, req.user.id, isAdminUser(req)]
     );
     if (!video) return res.status(404).json({ error: 'Video not found' });
-    if (!RESOLVE_SOURCES.has(video.source_type)) {
-      return res.status(400).json({ error: 'Recheck not supported for this source type' });
-    }
-
-    const resolved = video.source_type === 'veed'
-      ? await resolveVeedUrl(video.original_url)
-      : resolveMegaUrl(video.original_url);
+    const r = await resolveSource(video.original_url, video.source_type);
 
     const { rows: [updated] } = await pool.query(
       `UPDATE videos
@@ -764,15 +602,9 @@ router.post('/:id/recheck', requireAuth, async (req, res, next) => {
            updated_at             = NOW()
        WHERE id = $5
        RETURNING id, processing_status, processing_error, playable_url`,
-      [
-        resolved.notPublic ? 'failed' : 'completed',
-        resolved.notPublic ? 'not_public' : null,
-        resolved.playableUrl,
-        !resolved.notPublic,
-        video.id,
-      ]
+      [r.processingStatus, r.processingError, r.playableUrl, r.usingIframe, video.id]
     );
-    logger.info(`[videos] Recheck ${video.id} (${video.source_type}): ${resolved.notPublic ? 'still not public' : 'now public'}`);
+    logger.info(`[videos] Recheck ${video.id} (${video.source_type}): ${r.processingError || 'ok'}`);
     return res.json({ video: updated });
   } catch (err) { next(err); }
 });
@@ -949,7 +781,7 @@ router.get('/:id/stories', requireAuth, async (req, res, next) => {
 // GET /api/videos/:id/heatmap
 //
 // Returns per-second engagement data for the heatmap visualisation.
-// Requires the "heatmap" feature (Pro plan). Verifies ownership.
+// Requires the "heatmap" feature (Starter plan or above). Verifies ownership.
 //
 // Response:
 //   {
@@ -972,8 +804,6 @@ router.get('/:id/heatmap', requireAuth, planGate('heatmap'), async (req, res, ne
     const { rows: [video] } = await pool.query(
       `SELECT v.id,
               v.duration_seconds,
-              v.primary_drop_off_second,
-              v.primary_drop_off_pct,
               (SELECT COUNT(*)
                FROM   analytics_sessions s
                WHERE  s.video_id  = v.id
@@ -1020,11 +850,15 @@ router.get('/:id/heatmap', requireAuth, planGate('heatmap'), async (req, res, ne
     const totalPlayers = Number(video.total_players) || 0;
     const retention_curve = videoAnalytics.buildRetentionCurve(pctRows, totalPlayers, durationSeconds);
 
+    // Peak drop-off comes from the same curve, for every plan that sees the
+    // chart. (videos.primary_drop_off_* is only filled by the Growth insights.)
+    const peak = videoAnalytics.peakDropoff(pctRows, durationSeconds);
+
     return res.json({
       heatmap,
       retention_curve,
-      drop_off_second : video.primary_drop_off_second,
-      drop_off_pct    : video.primary_drop_off_pct,
+      drop_off_second : peak ? peak.second : null,
+      drop_off_pct    : peak ? peak.pct_lost : null,
       duration_seconds: durationSeconds,
       total_viewers   : totalPlayers,
     });

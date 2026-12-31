@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import NotificationBell from '../components/dashboard/NotificationBell';
 import AppLayout from '../components/AppLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { useUpgrade } from '../contexts/UpgradeContext';
@@ -57,21 +58,24 @@ export default function OverviewPage() {
   }
 
   const hasData = data && data.total_videos > 0;
-  const isPro   = (PLAN_RANK[user?.plan] ?? 0) >= PLAN_RANK.pro;
+  const hasHeatmap = (PLAN_RANK[user?.plan] ?? 0) >= PLAN_RANK.starter;
 
   return (
     <AppLayout>
       {/* Header */}
       <div className="border-b border-gray-800 px-6 py-3.5 flex items-center justify-between flex-shrink-0">
         <h1 className="text-sm font-semibold text-gray-200">Overview</h1>
-        <Link
-          to="/videos?add=1"
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-400
-                     text-gray-900 text-sm font-semibold rounded-lg transition-colors"
-        >
-          <PlusIcon />
-          Add video
-        </Link>
+        <div className="flex items-center gap-3">
+          <NotificationBell />
+          <Link
+            to="/videos?add=1"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-400
+                       text-gray-900 text-sm font-semibold rounded-lg transition-colors"
+          >
+            <PlusIcon />
+            Add video
+          </Link>
+        </div>
       </div>
 
       <main className="flex-1 overflow-y-auto">
@@ -148,9 +152,9 @@ export default function OverviewPage() {
                 {/* ── Heatmap + Geography row ──────────────────────── */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
-                  {/* Engagement heatmap — Pro only */}
+                  {/* Engagement heatmap: Starter and above, as in planGate */}
                   <div className="lg:col-span-2">
-                    {isPro ? (
+                    {hasHeatmap ? (
                       data.retention_curve && data.retention_curve.length > 0 ? (
                         <RetentionChart data={data.retention_curve} totalViewers={data.unique_viewers ?? 0} />
                       ) : (
@@ -159,7 +163,7 @@ export default function OverviewPage() {
                         </div>
                       )
                     ) : (
-                      <LockedHeatmap onUpgrade={() => showUpgrade('pro')} />
+                      <LockedHeatmap onUpgrade={() => showUpgrade('starter')} />
                     )}
                   </div>
 
@@ -307,7 +311,7 @@ function generateFakeOvRetention() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// LockedHeatmap — blurred fake line chart + Pro upgrade CTA
+// LockedHeatmap — blurred fake line chart + Starter upgrade CTA
 // ─────────────────────────────────────────────────────────────────────────
 
 function LockedHeatmap({ onUpgrade }) {
@@ -328,14 +332,14 @@ function LockedHeatmap({ onUpgrade }) {
         </div>
         <div className="text-center">
           <p className="text-sm font-semibold text-gray-100">Engagement Heatmap</p>
-          <p className="text-xs text-gray-400 mt-0.5">See exactly where viewers drop off · Pro feature</p>
+          <p className="text-xs text-gray-400 mt-0.5">See where viewers drop off · Starter feature</p>
         </div>
         <button onClick={onUpgrade}
           className="px-4 py-1.5 text-gray-900 text-xs font-semibold rounded-lg transition-colors"
           style={{ background: '#F59E0B' }}
           onMouseEnter={e => e.currentTarget.style.background = '#FBBF24'}
           onMouseLeave={e => e.currentTarget.style.background = '#F59E0B'}>
-          Upgrade to Pro →
+          Upgrade to Starter →
         </button>
       </div>
     </div>
@@ -525,7 +529,7 @@ function GeoList({ countries }) {
 
 const SOURCE_LABELS_OV = {
   youtube: 'YouTube', vimeo: 'Vimeo', loom: 'Loom', zoom: 'Zoom',
-  google_drive: 'Google Drive', dropbox: 'Dropbox',
+  google_drive: 'Google Drive', dropbox: 'Dropbox', onedrive: 'OneDrive',
   mp4_direct: 'Direct MP4', hls_stream: 'HLS Stream',
   amazon_s3: 'Amazon S3', azure_blob: 'Azure Blob', other: 'Video',
 };
@@ -604,7 +608,7 @@ function OvStatCol({ label, value, className = '' }) {
 
 const SOURCE_LABELS = {
   youtube: 'YouTube', vimeo: 'Vimeo', loom: 'Loom', zoom: 'Zoom',
-  google_drive: 'Google Drive', dropbox: 'Dropbox',
+  google_drive: 'Google Drive', dropbox: 'Dropbox', onedrive: 'OneDrive',
   mp4_direct: 'Direct MP4', hls_stream: 'HLS Stream',
   amazon_s3: 'Amazon S3', azure_blob: 'Azure Blob', other: 'Video',
 };

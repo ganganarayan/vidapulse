@@ -9,8 +9,9 @@ import api from '../lib/api';
 /**
  * AlertsPage — /alerts
  *
- * Lets users toggle alert rules. Preferences are stored in user_preferences.alert_prefs
- * and will trigger in-app + browser push notifications when the conditions are met.
+ * Lets users toggle alert rules, stored in user_preferences.alert_prefs. The
+ * backend's alertService checks them and adds a notification to the bell;
+ * AlertPopups also shows it in the browser while the app is open.
  *
  * The CTA Click rule has an inline setup guide (collapsed by default) explaining
  * how to add the companion tracking script to the subscriber's landing page.
@@ -20,12 +21,12 @@ const ALERT_RULES = [
   {
     key:   'traffic_spike',
     title: 'Traffic Spike',
-    desc:  'Notify me when a video gets 3× its usual plays in any 24-hour window.',
+    desc:  'Notify me when a video gets 3× its usual daily plays within 24 hours (from 10 plays up, compared with the 7 days before).',
   },
   {
     key:   'sudden_dropoff',
-    title: 'Sudden Drop-off',
-    desc:  "Alert if a video's play rate drops below 30% for 3 days in a row.",
+    title: 'Low Play Rate',
+    desc:  "Alert me if a video's play rate stays below 30% for 3 days in a row (days with at least 5 visits).",
   },
   {
     key:   'viral_moment',
@@ -40,7 +41,7 @@ const ALERT_RULES = [
   {
     key:   'weekly_digest',
     title: 'Weekly Digest',
-    desc:  "Send me a Monday-morning recap of last week's top performers.",
+    desc:  "Show me last week's plays and top videos every Monday morning (from 08:00 IST).",
   },
   {
     key:   'begins_to_watch',
@@ -50,17 +51,17 @@ const ALERT_RULES = [
   {
     key:   'completes_video',
     title: 'Completes Video',
-    desc:  'Alert me when a viewer watches all the way to the end of a video.',
+    desc:  'Alert me when a viewer reaches the end of a video.',
   },
   {
     key:   'watches_90_pct',
     title: 'Watches 90%+',
-    desc:  'Notify me when a viewer watches more than 90% of a video — a strong intent signal.',
+    desc:  'Notify me when a viewer gets past 90% of a video, a strong intent signal.',
   },
   {
     key:      'cta_click',
     title:    'CTA Click',
-    desc:     'Alert me when a viewer clicks the call-to-action button on a video page.',
+    desc:     'Alert me when a viewer clicks a CTA tracking link or a CTA button on the video.',
     hasSetup: true,
     proOnly:  true,
   },
@@ -80,6 +81,10 @@ const DEFAULTS = {
 
 // (CTA tracking uses redirect links — no code snippets needed)
 
+function popupPermission() {
+  return 'Notification' in window ? Notification.permission : 'unsupported';
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 
 export default function AlertsPage() {
@@ -90,6 +95,7 @@ export default function AlertsPage() {
   const [loading, setLoading] = useState(true);
   const [saving,  setSaving]  = useState(null);
   const [ctaOpen, setCtaOpen] = useState(false);
+  const [popups,  setPopups]  = useState(popupPermission);
 
   const load = useCallback(() => {
     api.get('/user/alert-prefs')
@@ -102,6 +108,10 @@ export default function AlertsPage() {
 
   async function toggle(key) {
     const next = !prefs[key];
+    // Browsers only allow this question right after a click
+    if (next && popupPermission() === 'default') {
+      Promise.resolve(Notification.requestPermission()).then(setPopups).catch(() => {});
+    }
     setPrefs(p => ({ ...p, [key]: next }));
     setSaving(key);
     try {
@@ -245,10 +255,18 @@ export default function AlertsPage() {
               <div>
                 <p className="text-xs font-semibold text-gray-300 mb-0.5">How you'll be notified</p>
                 <p className="text-xs text-gray-500 leading-relaxed">
-                  When a rule triggers you receive an <strong className="text-gray-400">in-app notification</strong> (bell icon, top right)
-                  and a <strong className="text-gray-400">browser push alert</strong> — make sure browser notifications are allowed for this site.
-                  Rules are evaluated in real time as analytics data comes in.
+                  Alerts appear under the <strong className="text-gray-400">bell</strong> at the top of Overview, Videos and each video page.
+                  While VidaPulse is open in a tab, you also get a <strong className="text-gray-400">browser notification</strong>.
+                  Viewer and domain alerts arrive within a minute; traffic spike, viral moment and low play rate are checked every hour.
+                  Several viewers on one video are counted in one alert until you read it.
                 </p>
+                {popups !== 'granted' && (
+                  <p className="text-xs text-amber-400/80 leading-relaxed mt-1.5">
+                    {popups === 'unsupported' ? 'This browser cannot show notifications, so alerts appear under the bell only.'
+                      : popups === 'denied'   ? "Browser notifications are blocked for this site. Allow them in your browser's site settings to see them."
+                      : 'Your browser will ask to allow notifications when you switch an alert on.'}
+                  </p>
+                )}
               </div>
             </div>
           </>

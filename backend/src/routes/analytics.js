@@ -271,6 +271,7 @@ const { pool }      = require('../config/database');
 const logger        = require('../config/logger');
 const { emitEvent } = require('../services/behavioralEventService');
 const { recordViewerEvent } = require('../tracking/trackingService');
+const alerts        = require('../services/alertService');
 
 // ── CORS: tracker runs on any third-party domain ─────────────────────────
 router.use((req, res, next) => {
@@ -398,7 +399,7 @@ router.post('/session', async (req, res) => {
     // Verify the video exists, is active, AND its owner is active. A deactivated
     // owner's videos are frozen — no new analytics are recorded until restored.
     const { rows: [video] } = await pool.query(
-      `SELECT v.id
+      `SELECT v.id, v.user_id, v.title
        FROM   videos v
        JOIN   users  u ON u.id = v.user_id
        WHERE  v.id = $1 AND v.is_active = TRUE AND u.is_active = TRUE`,
@@ -494,6 +495,8 @@ router.post('/session', async (req, res) => {
 
     res.json({ session_id: session.id });
 
+    alerts.sessionStarted(video.user_id, video_id, video.title, session.id, domain);
+
     // Fire-and-forget: record player_load event in analytics_events
     pool.query(
       `INSERT INTO analytics_events (session_id, video_id, event_type, occurred_at)
@@ -567,6 +570,7 @@ router.post('/ping', async (req, res) => {
     const { rows: [ctx] } = await pool.query(
       `SELECT s.id,
               v.user_id         AS video_owner_id,
+              v.title           AS video_title,
               v.duration_seconds
        FROM   analytics_sessions s
        JOIN   videos v ON v.id = s.video_id
@@ -612,6 +616,8 @@ router.post('/ping', async (req, res) => {
     // that atomically moves play_count from 0 → 1 will see play_count = 1.
     // Any concurrent play event arriving in the same millisecond will see
     // play_count = 2 (or higher) and correctly skip the total_plays increment.
+    // The two subqueries read the row as it was before this ping, so the alerts
+    // below fire on the ping that crosses the line and not on every later one.
     const { rows: [updated] } = await pool.query(
       `UPDATE analytics_sessions SET
          max_watch_pct       = GREATEST(max_watch_pct, $1),
@@ -623,7 +629,9 @@ router.post('/ping', async (req, res) => {
          reached_end         = reached_end OR $7,
          ended_at            = CASE WHEN $7 THEN NOW() ELSE ended_at END
        WHERE id = $8
-       RETURNING play_count`,
+       RETURNING play_count,
+                 (SELECT o.max_watch_pct FROM analytics_sessions o WHERE o.id = $8) AS prev_max,
+                 (SELECT o.reached_end   FROM analytics_sessions o WHERE o.id = $8) AS prev_end`,
       [safeMax, safeWatched, safeAvgPct,
        isPlay  ? 1 : 0,
        isPause ? 1 : 0,
@@ -656,6 +664,13 @@ router.post('/ping', async (req, res) => {
 
     // True only when this specific UPDATE moved play_count from 0 to 1
     const isFirstPlay = isPlay && updated.play_count === 1;
+
+    // Owner alerts (fire-and-forget; no-ops unless the owner switched them on)
+    if (isFirstPlay) alerts.viewerStarted(ctx.video_owner_id, video_id, ctx.video_title);
+    if (safeMax >= 90 && !(parseFloat(updated.prev_max) >= 90)) {
+      alerts.viewerPassed90(ctx.video_owner_id, video_id, ctx.video_title);
+    }
+    if (isEnd && !updated.prev_end) alerts.viewerCompleted(ctx.video_owner_id, video_id, ctx.video_title);
 
     // ── 2. Batch-upsert heatmap from watch intervals ────────────────────────
     if (Array.isArray(intervals) && intervals.length > 0) {
@@ -902,7 +917,8 @@ router.get('/cta/link/:ctaId', async (req, res) => {
         utm.utm_source, utm.utm_medium, utm.utm_campaign, utm.utm_term, utm.utm_content,
         ids.customerId, ids.viewerToken, ids.idSource,
       ]
-    ).catch(err => logger.warn(`[analytics/cta/link] insert failed: ${err.message}`));
+    ).then(() => alerts.ctaClicked(ctaLink.user_id, ctaLink.video_id, ctaId, ctaLink.cta_name))
+      .catch(err => logger.warn(`[analytics/cta/link] insert failed: ${err.message}`));
   }
 });
 
@@ -987,14 +1003,16 @@ router.get('/cta/:videoId', async (req, res) => {
        JOIN   plans p ON p.id = u.plan_id
        WHERE  v.id = $1
          AND  v.is_active = TRUE
-         AND  p.name IN ('pro', 'admin_lifetime')`,
+         AND  p.name IN ('pro', 'admin_lifetime')
+       RETURNING user_id`,
       [
         videoId, safeDest, ctaViewerId, clickDevice, clickBrowser,
         clickGeo.name, clickGeo.code, clickGeo.city,
         utm.utm_source, utm.utm_medium, utm.utm_campaign, utm.utm_term, utm.utm_content,
         ids.customerId, ids.viewerToken, ids.idSource,
       ]
-    ).catch(err => logger.warn(`[analytics/cta] insert failed: ${err.message}`));
+    ).then(({ rows: [click] }) => click && alerts.ctaClicked(click.user_id, videoId, videoId, ''))
+      .catch(err => logger.warn(`[analytics/cta] insert failed: ${err.message}`));
   }
 });
 
@@ -1103,7 +1121,7 @@ router.post('/event', async (req, res) => {
       const bodyCid   = sanitizeViewerId(customer_id);
       const bodyToken = sanitizeViewerId(viewer_token);
 
-      await pool.query(
+      const { rows: [click] } = await pool.query(
         `INSERT INTO cta_click_logs
            (cta_link_id, user_id, video_id, cta_name, page_name, destination_url,
             viewer_id, device, browser, country, country_code, city,
@@ -1126,7 +1144,8 @@ router.post('/event', async (req, res) => {
            AND  v.is_active = TRUE
            AND  ps.cta_enabled = TRUE
            AND  p.name IN ('pro', 'admin_lifetime')
-           AND  COALESCE(o->>'url', '') !~* '/api/analytics/cta/'`,
+           AND  COALESCE(o->>'url', '') !~* '/api/analytics/cta/'
+         RETURNING user_id, cta_name`,
         [
           video_id, safeCtaId,
           readCookie(req, CTA_VID_COOKIE), clickDevice, clickBrowser,
@@ -1134,6 +1153,7 @@ router.post('/event', async (req, res) => {
           bodyCid, bodyToken, safeSession,
         ]
       );
+      if (click) alerts.ctaClicked(click.user_id, video_id, `${video_id}:${safeCtaId}`, click.cta_name);
     }
   } catch (err) {
     logger.warn(`[analytics/event] cta_click insert failed: ${err.message}`);

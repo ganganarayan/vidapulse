@@ -4,6 +4,7 @@ import api from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { startSubscriptionCheckout } from '../../lib/razorpayCheckout';
 import BillingCycleToggle from './BillingCycleToggle';
+import { PLAN_FEATURES } from '../../lib/planFeatures';
 import { getLockColor, planDisplayName } from '../PlanTierBadge';
 
 /**
@@ -24,35 +25,14 @@ const FEATURE_LABELS = {
   geography            : 'Geographic Data',
   device_breakdown     : 'Device & Browser Breakdown',
   avg_time_watched     : 'Avg. Time Watched',
-  heatmap              : 'Engagement Heatmaps',
+  heatmap              : 'Engagement Heatmap',
   viewer_level         : 'Viewer-Level Analytics',
-  audience_segmentation: 'Audience Segmentation',
-  conversion_tracking  : 'Conversion Tracking & Funnels',
-  events               : 'Custom Events',
+  audience_segmentation: 'Traffic Sources',
+  conversion_tracking  : 'Funnel & CTA Tracking',
+  events               : 'Events Log',
   reports              : 'Reports',
-  alerts               : 'Smart Alerts',
+  alerts               : 'Alerts',
   video_upload         : 'Video Upload',
-};
-
-// ── Feature lists shown inside each plan card ─────────────────────────────
-const PLAN_FEATURES = {
-  starter: [
-    'Up to 10 videos',
-    'Drop-off point & engagement heatmap',
-    'Avg. time watched',
-    'Geography, device & browser',
-    'Total plays, play rate & unique visitors',
-    'Domain tracking & embed code',
-  ],
-  pro: [
-    'Up to 20 videos',
-    'Everything in Starter',
-    'UTM & source segmentation',
-    'Conversion tracking & funnels',
-    'Server-side pixel forwarding',
-    'Video comparison & AI insights',
-    'Priority support',
-  ],
 };
 
 // ─────────────────────────────────────────────────────────────────────────

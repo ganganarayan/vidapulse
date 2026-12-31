@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useUpgrade } from '../contexts/UpgradeContext';
 import { useToast } from '../contexts/ToastContext';
 import { VideoLimitBanner } from '../components/upgrade';
+import { videoError } from '../lib/videoError';
 import NotificationBell from '../components/dashboard/NotificationBell';
 import AppLayout from '../components/AppLayout';
 
@@ -238,6 +239,7 @@ const SOURCE_LABELS = {
   zoom        : 'Zoom',
   google_drive: 'Google Drive',
   dropbox     : 'Dropbox',
+  onedrive    : 'OneDrive',
   mp4_direct  : 'Direct MP4',
   hls_stream  : 'HLS Stream',
   amazon_s3   : 'Amazon S3',
@@ -361,19 +363,17 @@ function VideoCard({ video, onClick, onTitleUpdate, onArchive, onDelete, archive
   const [deleting,     setDeleting]     = useState(false);
   const [rechecking,   setRechecking]   = useState(false);
 
-  const isNotPublic = video.processing_error === 'not_public';
+  const linkError = videoError(video.processing_error);
 
   async function handleRecheck(e) {
     e.stopPropagation();
     setRechecking(true);
     try {
       const { data } = await api.post(`/videos/${video.id}/recheck`);
-      if (data.video.processing_error === 'not_public') {
-        showToast('Still not publicly accessible', 'error');
-      } else {
-        showToast('Video is now public — reloading…', 'success');
-        onVideoUpdate?.(data.video);
-      }
+      const stillBroken = videoError(data.video.processing_error);
+      if (stillBroken) showToast(stillBroken.help, 'error');
+      else             showToast('This video works now', 'success');
+      onVideoUpdate?.(data.video);
     } catch {
       showToast('Recheck failed', 'error');
     } finally {
@@ -475,12 +475,12 @@ function VideoCard({ video, onClick, onTitleUpdate, onArchive, onDelete, archive
               <span className="sm:hidden text-gray-400">·</span>
               <span className="sm:hidden">{uniqueViewers} viewers</span>
             </p>
-            {/* Not Public Link warning */}
-            {isNotPublic && (
+            {/* Link problem warning */}
+            {linkError && (
               <div className="mt-1.5 flex items-center gap-2" onClick={e => e.stopPropagation()}>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/15 text-red-400 border border-red-500/30">
+                <span title={linkError.help} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/15 text-red-400 border border-red-500/30">
                   <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="4"/></svg>
-                  Not Public Link
+                  {linkError.label}
                 </span>
                 <button
                   onClick={handleRecheck}

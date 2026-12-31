@@ -629,16 +629,17 @@ router.put('/alert-prefs', requireAuth, planGate('alerts'), async (req, res, nex
       return res.status(400).json({ error: 'prefs object required' });
     }
     const safe = Object.fromEntries(
-      Object.entries(prefs).filter(([k]) => Object.hasOwn(ALERT_DEFAULTS, k))
+      Object.entries(prefs).filter(([k]) => Object.hasOwn(ALERT_DEFAULTS, k)).map(([k, v]) => [k, v === true])
     );
-    await pool.query(
-      `UPDATE user_preferences
-       SET    alert_prefs = COALESCE(alert_prefs, '{}') || $1::jsonb
-       WHERE  user_id = $2`,
+    const { rows: [row] } = await pool.query(
+      `INSERT INTO user_preferences (user_id, alert_prefs)
+       VALUES ($2, $1::jsonb)
+       ON CONFLICT (user_id) DO UPDATE
+         SET alert_prefs = COALESCE(user_preferences.alert_prefs, '{}') || EXCLUDED.alert_prefs
+       RETURNING alert_prefs`,
       [JSON.stringify(safe), req.user.id]
     );
-    const merged = { ...ALERT_DEFAULTS, ...safe };
-    return res.json({ ok: true, prefs: merged });
+    return res.json({ ok: true, prefs: { ...ALERT_DEFAULTS, ...row.alert_prefs } });
   } catch (err) {
     next(err);
   }

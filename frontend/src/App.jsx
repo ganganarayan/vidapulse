@@ -31,6 +31,7 @@ import AdminHelpPage     from './pages/AdminHelpPage';
 import EventsPage        from './pages/EventsPage';
 import FunnelsPage       from './pages/FunnelsPage';
 import AlertsPage        from './pages/AlertsPage';
+import AlertPopups       from './components/AlertPopups';
 import ReportsPage       from './pages/ReportsPage';
 import CTATrackingPage   from './pages/CTATrackingPage';
 import TrackingLogs      from './pages/TrackingLogs';
@@ -175,6 +176,7 @@ export default function App() {
         <VersionWatcher />
         <PixelTracker />
         <UpgradeIntentHandler />
+        <AlertPopups />
         <ImpersonationBanner />
         <UpgradeModal />
         <AccountLifecycleNotices />

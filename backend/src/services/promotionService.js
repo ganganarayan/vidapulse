@@ -15,6 +15,7 @@
 
 const { pool }   = require('../config/database');
 const logger     = require('../config/logger');
+const { detectSourceType, resolveSource } = require('./videoSource');
 const { fetchDuration } = require('./durationService');
 
 // ── Plan / visibility maps ────────────────────────────────────────────────
@@ -22,30 +23,6 @@ const { fetchDuration } = require('./durationService');
 const PLAN_RANK = { free: 0, starter: 1, pro: 2, admin_lifetime: 99 };
 const VISIBILITY_MIN_RANK = { noshow: 99, free: 0, starter: 1, pro: 2 };
 const VALID_VISIBILITY = new Set(['noshow', 'free', 'starter', 'pro']);
-
-// ── Video URL helpers (mirrors videos.js) ────────────────────────────────
-
-const IFRAME_SOURCES = new Set(['youtube', 'vimeo', 'loom', 'zoom', 'google_drive']);
-const DIRECT_SOURCES = new Set(['hls_stream', 'mp4_direct', 'amazon_s3', 'azure_blob']);
-
-function detectSourceType(rawUrl) {
-  try {
-    const { hostname, pathname } = new URL(rawUrl);
-    const host = hostname.replace(/^www\./, '').toLowerCase();
-    if (host === 'youtube.com' || host === 'youtu.be')       return 'youtube';
-    if (host === 'vimeo.com')                                 return 'vimeo';
-    if (host === 'loom.com' || host.endsWith('.loom.com'))   return 'loom';
-    if (host === 'zoom.us'  || host.endsWith('.zoom.us'))    return 'zoom';
-    if (host === 'drive.google.com')                          return 'google_drive';
-    if (host === 'dropbox.com')                               return 'dropbox';
-    if (host.endsWith('.amazonaws.com'))                      return 'amazon_s3';
-    if (host.endsWith('.blob.core.windows.net'))              return 'azure_blob';
-    const ext = pathname.split('.').pop().toLowerCase();
-    if (['mp4','webm','mov','avi','mkv','flv'].includes(ext)) return 'mp4_direct';
-    if (['m3u8','m3u'].includes(ext))                         return 'hls_stream';
-    return 'other';
-  } catch { return 'other'; }
-}
 
 function generateDefaultTitle(rawUrl) {
   try {
@@ -178,11 +155,7 @@ async function getVisiblePromotionVideos(userId, userPlan) {
  */
 async function createPromotionVideo(adminUserId, url, titleOverride) {
   const sourceType      = detectSourceType(url);
-  const isIframe        = IFRAME_SOURCES.has(sourceType);
-  const isDirect        = DIRECT_SOURCES.has(sourceType);
-  const isReadyNow      = isIframe || isDirect;
-  const processingStatus = isReadyNow ? 'completed' : 'pending';
-  const playableUrl     = isReadyNow ? url : null;
+  const { processingStatus, processingError, playableUrl, usingIframe } = await resolveSource(url, sourceType);
   const title           = titleOverride?.trim() || generateDefaultTitle(url);
 
   // Fetch duration non-blocking
@@ -195,14 +168,14 @@ async function createPromotionVideo(adminUserId, url, titleOverride) {
     const { rows: [video] } = await client.query(
       `INSERT INTO videos
          (user_id, title, original_url, source_type,
-          processing_status, using_iframe_fallback, playable_url,
+          processing_status, processing_error, using_iframe_fallback, playable_url,
           duration_seconds, insight_status, story_status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'pending','pending')
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'pending','pending')
        RETURNING id, title, original_url, source_type, playable_url,
                  thumbnail_url, duration_seconds, processing_status,
                  using_iframe_fallback, created_at`,
-      [adminUserId, title, url, sourceType, processingStatus,
-       isIframe, playableUrl, durationSeconds ?? null]
+      [adminUserId, title, url, sourceType, processingStatus, processingError,
+       usingIframe, playableUrl, durationSeconds ?? null]
     );
 
     const { rows: [promo] } = await client.query(
@@ -212,14 +185,6 @@ async function createPromotionVideo(adminUserId, url, titleOverride) {
        RETURNING id, visibility, sort_order, created_at`,
       [video.id]
     );
-
-    // Queue background processing job (best-effort)
-    await client.query(
-      `INSERT INTO video_processing_jobs (video_id, job_type, status)
-       VALUES ($1, 'initial_resolve', 'pending')
-       ON CONFLICT DO NOTHING`,
-      [video.id]
-    ).catch(() => {});
 
     await client.query('COMMIT');
 
