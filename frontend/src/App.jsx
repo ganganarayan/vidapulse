@@ -46,6 +46,8 @@ import UpgradePage       from './pages/UpgradePage';
 import PaymentSuccess    from './pages/PaymentSuccess';
 import BillingPage       from './pages/BillingPage';
 import AudiencePage     from './pages/AudiencePage';
+import ConnectApp       from './pages/ConnectApp';
+import { captureConnectRequest, connectRequestWaiting } from './lib/connectRequest';
 
 /**
  * ProtectedRoute
@@ -118,6 +120,10 @@ function PixelTracker() {
   return null;
 }
 
+// Keep an assistant's connection request before any redirect to /login, and
+// before the pixel below reports the page address.
+captureConnectRequest();
+
 // Initialise Meta Pixel once when the module is first loaded.
 // No-op when VITE_META_PIXEL_ID is blank.
 initPixel();
@@ -161,6 +167,20 @@ function UpgradeIntentHandler() {
   return null;
 }
 
+/**
+ * After signing in (any method), go back to the connection request that brought
+ * the user here. See lib/connectRequest.js.
+ */
+function ConnectRequestHandler() {
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user && window.location.pathname !== '/connect-app' && connectRequestWaiting()) {
+      window.location.replace('/connect-app');
+    }
+  }, [user]);
+  return null;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -176,6 +196,7 @@ export default function App() {
         <VersionWatcher />
         <PixelTracker />
         <UpgradeIntentHandler />
+        <ConnectRequestHandler />
         <AlertPopups />
         <ImpersonationBanner />
         <UpgradeModal />
@@ -283,6 +304,16 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <IntegrationsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* ── Allow an AI assistant to connect (MCP sign-in) ───── */}
+          <Route
+            path="/connect-app"
+            element={
+              <ProtectedRoute>
+                <ConnectApp />
               </ProtectedRoute>
             }
           />

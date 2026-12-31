@@ -382,6 +382,8 @@ async function resetPassword(token, newPassword) {
       `UPDATE auth_tokens SET used_at = NOW() WHERE id = $1`,
       [tokenRow.id]
     );
+    // A reset may follow a stolen account: cut every connected AI assistant.
+    await client.query(`DELETE FROM mcp_connections WHERE user_id = $1`, [tokenRow.user_id]);
 
     await client.query('COMMIT');
     logger.info(`[authService] Password reset for user ${tokenRow.user_id}`);

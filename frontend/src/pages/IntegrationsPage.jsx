@@ -7,6 +7,7 @@ import { useToast }  from '../contexts/ToastContext';
 import api from '../lib/api';
 import SecretInput from '../components/SecretInput';
 import KeyControls from '../components/KeyControls';
+import AssistantsCard from '../components/AssistantsCard';
 
 /**
  * IntegrationsPage — /integrations
@@ -30,6 +31,9 @@ export default function IntegrationsPage() {
             Connect VidaPulse to your tools and automate your workflow.
           </p>
         </div>
+
+        {/* ── AI assistants (every plan) ─────────────────────────────────── */}
+        <AssistantsCard />
 
         {/* ── Webhook (Pro + Admin only) ────────────────────────────────── */}
         <FeatureGate required="pro" feature="Webhook Integration">
