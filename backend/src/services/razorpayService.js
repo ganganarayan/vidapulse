@@ -140,8 +140,11 @@ async function getOrCreateCustomer(user) {
   );
   const existing = rows[0]?.razorpay_customer_id;
   if (existing) {
-    logger.debug(`[razorpay] Using existing customer ${existing} for user ${user.id}`);
-    return existing;
+    if (await _customerExists(existing)) {
+      logger.debug(`[razorpay] Using existing customer ${existing} for user ${user.id}`);
+      return existing;
+    }
+    logger.warn(`[razorpay] Customer ${existing} of user ${user.id} is not in this Razorpay account; creating a new one`);
   }
 
   // Create a new customer
@@ -163,6 +166,21 @@ async function getOrCreateCustomer(user) {
 
   logger.info(`[razorpay] Created customer ${customerId} for user ${user.id}`);
   return customerId;
+}
+
+/**
+ * Is this saved customer in the Razorpay account of the current keys? After a change of
+ * keys to another account it is not, and every checkout would fail. Only Razorpay's
+ * "unknown id" counts as gone; any other error is thrown on.
+ */
+async function _customerExists(customerId) {
+  try {
+    await _razorpayRequest('GET', `/v1/customers/${encodeURIComponent(customerId)}`);
+    return true;
+  } catch (e) {
+    if (/\((400|404)\)/.test(e.message) && /does not exist|not (be )?found|invalid id|id provided is invalid/i.test(e.message)) return false;
+    throw e;
+  }
 }
 
 // ─── Plans ────────────────────────────────────────────────────────────────────
