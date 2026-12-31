@@ -22,7 +22,7 @@ const APP  = 'https://app.vidapulse.io';
 // Title under 60 characters, description under 155 (checked by the export).
 const SEO = {
   title: 'Sales Video Analytics Without Re-hosting | VidaPulse',
-  description: 'See the exact second buyers leave your VSL, demo or sales video. Play rate, drop-off and heatmaps on the video you already have. No re-hosting, no code.',
+  description: 'See where buyers stop watching your VSL, demo or sales video. Play rate, retention and drop-off on the video you already have. No re-hosting.',
 };
 
 // The one-sentence category definition shown in the hero.
@@ -31,27 +31,31 @@ const DEFINITION = 'VidaPulse is sales-video analytics for B2B SaaS teams, lead-
 const FAQ = [
   {
     q: 'Is VidaPulse really free?',
-    a: 'Yes. VidaPulse is free forever on 1 video: no trial clock, no expiry, no credit card required. You only upgrade when you need more videos or deeper analytics like heatmaps, source attribution, and conversion tracking.',
+    a: 'Yes. VidaPulse is free forever on 1 video: no trial clock, no expiry, no credit card required. The free plan shows page views, plays, play rate, unique viewers and the domains your video runs on. You upgrade for more videos, the retention curve and drop-off (Starter), or traffic sources, per-viewer timelines and ad pixels (Growth).',
   },
   {
     q: 'Do I have to move my video to VidaPulse?',
-    a: "No. VidaPulse isn't a video host. It reads the video you already have (YouTube, S3, Google Drive, or your own player), so there's no re-uploading, no re-embedding, and no risk to a funnel that already works.",
+    a: "No. VidaPulse isn't a video host. Your file stays where it is (YouTube, Vimeo, Amazon S3, Azure Blob, or a direct MP4 or HLS link) and there is nothing to re-upload. You do swap one thing: the embed on your page is replaced with the VidaPulse embed, which plays the same video and measures it.",
   },
   {
     q: 'How does it track without hosting my video?',
-    a: 'You paste one lightweight script onto the page your video already sits on. It wraps your existing video, starts a viewer session, and streams play, drop-off, and re-watch events to VidaPulse in real time. The video never leaves where it lives.',
+    a: 'You add the video link in VidaPulse and get an embed code. That embed plays your video from where it already lives and records plays, watch time, drop-off and re-watches while people watch. Refresh the dashboard to see the latest numbers.',
   },
   {
     q: 'Do I need to install anything?',
-    a: "No. It's one script tag on the page your video already sits on. It works on custom sites, ClickFunnels, GoHighLevel, WordPress, Webflow, and plain HTML.",
+    a: 'No. It is one embed code (an iframe, no script) that you paste where the video sits now. It works on any page builder that accepts custom HTML: ClickFunnels, GoHighLevel, WordPress, Webflow, or a plain HTML page.',
+  },
+  {
+    q: 'Which video sources does it work with?',
+    a: 'Full watch tracking (plays, watch time, retention, drop-off) works with YouTube, Vimeo, Amazon S3, Azure Blob, direct video files such as MP4, and HLS streams. For Google Drive, Loom, Zoom, Veed and Mega links, VidaPulse records page visits, locations and devices only, because those players do not share play data.',
   },
   {
     q: 'How is VidaPulse different from Wistia, Vidyard, or Vidalytics?',
-    a: 'Those are video hosts: their analytics require moving your video onto their player, and they bill by storage, bandwidth, or per seat. VidaPulse sits on top of your existing video and shows where buyers drop off, at one flat price per account.',
+    a: 'Those are video hosts: you upload your video to them to get their analytics. VidaPulse leaves the file where it is and shows where buyers drop off, at one flat price per account, by number of videos. If you need hosting, recording or a branded player, a host is the better choice.',
   },
   {
     q: "Is my viewers' data private?",
-    a: 'Yes. All analytics data lives in your account, is never sold or shared, and the tracker identifies viewers by an anonymous ID: no personally identifiable information and no third-party cookies.',
+    a: 'Yes. Viewers are counted with an anonymous ID. VidaPulse does not ask for or store their names, emails or phone numbers. It does record the IP address and browser details to show location and device. Data is sent on to Meta or to a webhook only if you connect one.',
   },
   {
     q: 'Who is VidaPulse for?',
@@ -61,9 +65,9 @@ const FAQ = [
 
 // Plans shown on the page, in order. key = pricing-service key.
 const PLANS = [
-  { key: 'starter', name: 'Starter', desc: 'Up to 10 videos: adds drop-off point, engagement heatmap, average time watched, geo, device and browser breakdown.' },
-  { key: 'pro',     name: 'Growth',  desc: 'Up to 20 videos: adds UTM and source segmentation, conversion tracking, server-side pixel forwarding, video comparison, AI insights, priority support.' },
-  { key: 'scale',   name: 'Scale',   desc: 'Everything in Growth plus multi-user access, API access and white-label reports for agencies.' },
+  { key: 'starter', name: 'Starter', desc: 'Up to 10 videos: adds the retention curve, drop-off and completion rate, watch time, re-watches, and geo, device and browser breakdown.' },
+  { key: 'pro',     name: 'Growth',  desc: 'Up to 20 videos: adds the peak drop-off time and automatic insights, per-viewer watch timelines, UTM and traffic sources, funnel, CTA click tracking, CSV reports, Meta Pixel and Conversions API, webhooks, priority support.' },
+  { key: 'scale',   name: 'Scale',   desc: 'Everything in Growth with more than 20 videos, for agencies. Team logins, API access and white-label are built on request.' },
 ];
 
 /** Both currency tables, for pages that switch currency in the browser. */
@@ -99,7 +103,7 @@ function jsonLd() {
       name: 'Free',
       price: '0',
       priceCurrency: 'USD',
-      description: '1 video: plays, play rate, unique visitors, domain tracking and embed. Free forever, no credit card required.',
+      description: '1 video: page views, plays, play rate, unique viewers, domains, player settings and timed CTA buttons. Free forever, no credit card required.',
     },
     ...PLANS.map((p) => ({
       '@type': 'Offer',
@@ -128,20 +132,24 @@ function jsonLd() {
       '@type': 'SoftwareApplication',
       '@id': `${SITE}/#software`,
       name: 'VidaPulse',
-      description: DEFINITION + ' Paste the link to the video you already have (YouTube, Amazon S3, Google Drive, Dropbox, or a direct MP4/HLS URL) and VidaPulse shows the play rate, the exact second buyers drop off, a second-level engagement heatmap, and whether viewers reach the offer. No re-hosting, no code, priced per account rather than per seat.',
+      description: DEFINITION + ' Paste the link to the video you already have (YouTube, Vimeo, Amazon S3, Azure Blob, or a direct MP4/HLS URL), put the embed on your page, and VidaPulse shows the play rate, how many viewers are still watching at every point, and where they drop off. No re-hosting, priced per account rather than per seat.',
       url: SITE,
       applicationCategory: 'BusinessApplication',
       applicationSubCategory: 'Video Analytics',
       operatingSystem: 'Web',
       installUrl: `${APP}/register`,
       featureList: [
-        'Second-level engagement heatmaps',
-        'Exact drop-off point detection',
-        'Play rate and average watch time',
-        'Unique viewer tracking across sessions',
+        'Retention curve: share of viewers still watching at every point',
+        'Peak drop-off time and automatic insights',
+        'Play rate, watch time, completion rate and re-watches',
+        'Unique viewers and per-viewer watch timelines',
         'UTM and traffic-source attribution',
-        'Conversion tracking to the offer',
-        'Works with YouTube, S3, Google Drive, Dropbox and direct video URLs',
+        'Watch funnel and CTA click tracking',
+        'Timed CTA buttons on the video',
+        'Player settings: autoplay, resume playback, speed, controls',
+        'Meta Pixel, Meta Conversions API and webhooks',
+        'CSV reports',
+        'Works with YouTube, Vimeo, Amazon S3, Azure Blob, MP4 and HLS',
         'No re-hosting of your video',
         'One flat price per account, not per seat',
       ],

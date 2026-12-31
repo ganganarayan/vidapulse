@@ -185,7 +185,7 @@ write('robots.txt', robots);
 
 // 7. sitemap.xml: vidapulse.io only. Home, comparisons, policies, guide.
 const sitemapUrls = [
-  { loc: `${SITE}/`, mod: '2026-11-15', freq: 'weekly', pri: '1.0' },
+  { loc: `${SITE}/`, mod: '2026-12-31', freq: 'weekly', pri: '1.0' },
   ...cmp.COMPARISONS.map((c) => ({ loc: `${SITE}/${c.slug}`, mod: c.updatedOn, freq: 'monthly', pri: '0.7' })),
   ...pol.POLICIES.map((p) => ({ loc: `${SITE}/${p.slug}`, mod: p.updatedOn, freq: 'yearly', pri: '0.3' })),
   ...kb.kbSitemapUrls(),

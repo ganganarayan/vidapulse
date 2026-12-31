@@ -20,18 +20,18 @@
   <!-- Open Graph: AI crawlers, Perplexity, social previews -->
   <meta property="og:type"        content="website" />
   <meta property="og:site_name"   content="VidaPulse" />
-  <meta property="og:title"       content="Know the exact second your sales video loses the buyer" />
+  <meta property="og:title"       content="See the moment your sales video loses the buyer" />
   <meta property="og:description" content="<%= seo.description %>" />
   <meta property="og:url"         content="https://vidapulse.io/" />
   <meta property="og:image"       content="https://vidapulse.io/og-image.png" />
   <meta property="og:image:width"  content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt"    content="VidaPulse retention curve showing the exact second a sales video loses the buyer" />
+  <meta property="og:image:alt"    content="VidaPulse retention curve showing the moment a sales video loses the buyer" />
   <meta property="og:locale"      content="en_US" />
 
   <!-- Twitter / X card -->
   <meta name="twitter:card"        content="summary_large_image" />
-  <meta name="twitter:title"       content="Know the exact second your sales video loses the buyer" />
+  <meta name="twitter:title"       content="See the moment your sales video loses the buyer" />
   <meta name="twitter:description" content="<%= seo.description %>" />
   <meta name="twitter:image"       content="https://vidapulse.io/og-image.png" />
   <meta name="twitter:image:alt"   content="VidaPulse retention curve" />
@@ -181,6 +181,7 @@
     .sources-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
     .source-chip { display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1.5px solid #E2E8F0; border-radius: 100px; padding: 8px 18px; font-size: 14px; font-weight: 500; color: #334155; }
     .source-chip .source-icon { font-size: 15px; }
+    .sources-note { max-width: 620px; margin: 20px auto 0; text-align: center; font-size: 14px; color: #64748B; }
 
     /* ══════════════════════════════════════════════ HOW ══════════ */
     .how { background: #ffffff; text-align: center; }
@@ -205,12 +206,13 @@
 
     /* ══════════════════════════════════════════════ FEATURES ══════════ */
     .features { background: #ffffff; text-align: center; }
-    .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 52px; text-align: left; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 52px; text-align: left; }
     .feature-card { background: #F8FAFC; border: 1.5px solid #EEF2F6; border-radius: 14px; padding: 22px; transition: border-color .2s, box-shadow .2s; }
     .feature-card:hover { border-color: #FDE68A; box-shadow: 0 8px 24px rgba(245,158,11,.08); }
     .feature-icon { width: 42px; height: 42px; background: #FEF3C7; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 14px; }
     .feature-card h3 { font-size: 15.5px; font-weight: 700; color: #0F172A; margin-bottom: 6px; }
     .feature-card p { font-size: 13.5px; color: #64748B; line-height: 1.55; }
+    .feature-plan { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 600; color: #92400E; background: #FEF3C7; border-radius: 6px; padding: 2px 8px; }
 
     /* ══════════════════════════════════════════════ PRICING ══════════ */
     .pricing { background: #F8FAFC; text-align: center; }
@@ -379,7 +381,7 @@
       </ul>
       <div class="nav-cta">
         <a href="https://app.vidapulse.io/login" class="nav-login">Log in</a>
-        <a href="https://app.vidapulse.io/login" class="btn btn-primary js-signup">Show my drop-off point</a>
+        <a href="https://app.vidapulse.io/login" class="btn btn-primary js-signup">Start free</a>
       </div>
     </div>
   </nav>
@@ -392,22 +394,22 @@
     <div class="container hero-grid">
       <div class="hero-copy">
         <p class="hero-define"><%= definition %></p>
-        <h1>Know the exact second your sales video <span class="highlight">loses the buyer.</span></h1>
+        <h1>See the moment your sales video <span class="highlight">loses the buyer.</span></h1>
         <p class="hero-sub">
           You pay to get a prospect to your VSL, demo, or application video, then they leave before the offer.
-          VidaPulse shows exactly where they drop, in the video you already have. No re-hosting, no code, no per-seat bill.
+          VidaPulse shows where they stop watching, on the video you already have. No re-hosting, no code, no per-seat bill.
         </p>
         <div class="hero-actions">
-          <a href="https://app.vidapulse.io/login" class="btn btn-primary btn-lg js-signup">Show my drop-off point &rarr;</a>
+          <a href="https://app.vidapulse.io/login" class="btn btn-primary btn-lg js-signup">Start tracking free &rarr;</a>
           <a href="#how-it-works" class="btn btn-outline btn-lg">See how it works</a>
         </div>
         <p class="hero-reassure"><strong>Free forever on 1 video</strong> &nbsp;·&nbsp; No card &nbsp;·&nbsp; Works with the video you already have</p>
       </div>
 
       <!-- Retention curve: the product's actual output -->
-      <div class="curve-card" aria-label="Retention curve showing 68% of viewers left at 0:42">
+      <div class="curve-card" aria-label="Example retention curve with the biggest drop-off at 0:42">
         <div class="curve-head">
-          <span class="curve-title">Retention · your VSL</span>
+          <span class="curve-title">Retention · example VSL</span>
           <span class="curve-dots"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#10B981"></i></span>
         </div>
         <svg class="curve-svg" viewBox="0 0 520 280" role="img" xmlns="http://www.w3.org/2000/svg">
@@ -435,7 +437,7 @@
           <!-- label chip -->
           <g>
             <rect x="332" y="46" width="150" height="30" rx="8" fill="#EF4444"/>
-            <text x="407" y="66" text-anchor="middle" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="700" fill="#ffffff">68% left here</text>
+            <text x="407" y="66" text-anchor="middle" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="700" fill="#ffffff">Peak drop-off</text>
           </g>
           <!-- x labels -->
           <g font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11" fill="#64748B">
@@ -446,39 +448,40 @@
         </svg>
         <div class="curve-foot">
           <span class="curve-metric">Play rate <b>68%</b></span>
-          <span class="curve-metric drop">Biggest drop <b>0:42</b></span>
-          <span class="curve-metric">Reached offer <b>29%</b></span>
+          <span class="curve-metric drop">Peak drop-off <b>0:42</b></span>
+          <span class="curve-metric">Completion <b>12%</b></span>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ═══════════════════════════════════════ THE ONE THING ═══════════ -->
-  <section class="onething" aria-label="The exact second">
+  <section class="onething" aria-label="The retention curve">
     <div class="container">
-      <p class="kicker">Every other tool shows you a play count. VidaPulse shows you the moment.</p>
-      <h2>Not a range. Not an estimate. <em>The exact second.</em></h2>
-      <p class="sub">The second-by-second engagement heatmap for your sales video: green is held attention, red is where buyers walk.</p>
+      <p class="kicker">A play count tells you who started. VidaPulse shows you when they stopped.</p>
+      <h2>Not just how many plays. <em>Where they leave.</em></h2>
+      <p class="sub">The retention curve for your sales video: the share of viewers still watching at every point. Check it at the minute your offer starts.</p>
       <div class="heatstrip">
         <div class="heatstrip-bars" id="heatstrip-bars" aria-hidden="true"></div>
         <div class="heatstrip-axis"><span>0:00</span><span>0:30</span><span>1:00</span><span>1:30</span><span>2:00</span></div>
       </div>
-      <div class="heatstrip-marker"><i></i> 68% of viewers dropped at 0:42, right before the offer</div>
+      <div class="heatstrip-marker"><i></i> Example: the biggest drop is at 0:42, right before the offer</div>
     </div>
   </section>
 
   <!-- ═══════════════════════════════════════ SUPPORTED SOURCES ═══════════ -->
   <section class="sources">
     <div class="container">
-      <p class="sources-label">Reads the video you already run, from anywhere</p>
+      <p class="sources-label">Full watch tracking on the video you already run</p>
       <div class="sources-grid">
         <div class="source-chip"><span class="source-icon">&#9654;</span> YouTube</div>
-        <div class="source-chip"><span class="source-icon">&#9728;</span> Amazon S3</div>
-        <div class="source-chip"><span class="source-icon">&#128196;</span> Google Drive</div>
-        <div class="source-chip"><span class="source-icon">&#128190;</span> Dropbox</div>
-        <div class="source-chip"><span class="source-icon">&#127909;</span> MP4 / HLS</div>
-        <div class="source-chip"><span class="source-icon">&#9729;</span> Your own player</div>
+        <div class="source-chip"><span class="source-icon">&#9654;</span> Vimeo</div>
+        <div class="source-chip"><span class="source-icon">&#9729;</span> Amazon S3</div>
+        <div class="source-chip"><span class="source-icon">&#9729;</span> Azure Blob</div>
+        <div class="source-chip"><span class="source-icon">&#127909;</span> MP4 file link</div>
+        <div class="source-chip"><span class="source-icon">&#127909;</span> HLS stream</div>
       </div>
+      <p class="sources-note">Google Drive, Loom, Zoom, Veed and Mega links also work, but record page visits, locations and devices only. Those players do not share play data.</p>
     </div>
   </section>
 
@@ -487,22 +490,22 @@
     <div class="container">
       <span class="label">How It Works</span>
       <h2 class="heading">Three steps. No migration.</h2>
-      <p class="subtext">Keep the video and the funnel you already have. Paste one link, drop one script, watch retention roll in.</p>
+      <p class="subtext">Your video file stays where it is. Paste one link, swap one embed, and see how people watch.</p>
       <div class="steps-grid">
         <div class="step">
           <div class="step-number">1</div>
           <h3>Paste your video link</h3>
-          <p>From anywhere: YouTube, S3, Google Drive, Dropbox, or a direct MP4. VidaPulse resolves it automatically.</p>
+          <p>YouTube, Vimeo, Amazon S3, Azure Blob, or a direct MP4 or HLS link. Nothing is uploaded.</p>
         </div>
         <div class="step">
           <div class="step-number">2</div>
-          <h3>Copy the embed code</h3>
-          <p>One script tag onto your VSL or landing page: ClickFunnels, GoHighLevel, WordPress, Webflow, or plain HTML.</p>
+          <h3>Put the embed on your page</h3>
+          <p>Copy the embed code and paste it where your video sits now: ClickFunnels, GoHighLevel, WordPress, Webflow, or plain HTML. It plays the same video.</p>
         </div>
         <div class="step">
           <div class="step-number">3</div>
-          <h3>Drive traffic, watch live</h3>
-          <p>Retention, drop-off, and the heatmap fill in as your paid traffic lands. See where buyers leave, in real time.</p>
+          <h3>Send traffic, read the numbers</h3>
+          <p>Plays, watch time and drop-off are recorded while people watch. Refresh the dashboard for the latest numbers.</p>
         </div>
       </div>
     </div>
@@ -513,25 +516,25 @@
     <div class="container">
       <div class="wedge-head">
         <span class="label">Why It's Different</span>
-        <h2 class="heading">Built to read your video, not re-host it.</h2>
-        <p class="subtext">Every competitor is a video host first. VidaPulse is analytics that sits on top of what you already run.</p>
+        <h2 class="heading">Built to measure your video, not re-host it.</h2>
+        <p class="subtext">Most sales-video analytics come with a video host attached. VidaPulse is the analytics, for a video that lives somewhere else.</p>
       </div>
       <div class="wedge-grid">
         <div class="wedge-card">
           <h3><span class="wi">&#128260;</span> No migration</h3>
-          <p>Every other tool is a video host: to get their analytics you move your VSL onto their player and re-embed it. VidaPulse reads the video you already run: YouTube, S3, your own player. Nothing to migrate, nothing in your funnel to break.</p>
+          <p>A video host makes you upload your VSL to get its analytics. With VidaPulse the file stays on YouTube, Vimeo, S3 or wherever it is now. You swap one embed code on the page, and that is all that changes.</p>
         </div>
         <div class="wedge-card">
           <h3><span class="wi">&#128176;</span> Priced per account, not per seat</h3>
-          <p>Sales-video tools charge $59–99 per user, per month. VidaPulse is one flat price for the whole team: everyone sees the same data without a per-login bill.</p>
+          <p>Some sales-video tools charge per user, per month. VidaPulse is one flat price for the account, based on how many videos you track.</p>
         </div>
         <div class="wedge-card">
-          <h3><span class="wi">&#9201;</span> The exact second, not a view count</h3>
-          <p>Views don't tell you why the sale didn't happen. VidaPulse shows the precise moment a buyer drops, and whether they ever reached your offer.</p>
+          <h3><span class="wi">&#9201;</span> The moment they leave, not a view count</h3>
+          <p>Views don't tell you why the sale didn't happen. VidaPulse shows how many viewers are still watching at every point, so you can see how many were there when your offer started.</p>
         </div>
         <div class="wedge-card">
           <h3><span class="wi">&#128683;</span> No metering</h3>
-          <p>No storage tiers, no bandwidth overages, no "that feature's one plan up." One price, all the analytics on your plan.</p>
+          <p>No storage tiers, no bandwidth overages, no charge per play. Plans differ by number of videos and depth of analytics, and that is it.</p>
         </div>
       </div>
     </div>
@@ -541,17 +544,24 @@
   <section class="section features" id="features">
     <div class="container">
       <span class="label">What You See</span>
-      <h2 class="heading">Decision intelligence for sales videos</h2>
-      <p class="subtext">Deep insight into how your sales videos perform: where attention holds, where it breaks, and whether buyers ever reach the offer.</p>
+      <h2 class="heading">What the app shows you, plan by plan</h2>
+      <p class="subtext">Where attention holds, where it breaks, who stayed, and which traffic they came from.</p>
       <div class="features-grid">
-        <div class="feature-card"><div class="feature-icon">&#9654;</div><h3>Total plays</h3><p>Every play, across every place your video is embedded.</p></div>
-        <div class="feature-card"><div class="feature-icon">&#128293;</div><h3>Play rate</h3><p>What share of page visitors actually press play.</p></div>
-        <div class="feature-card"><div class="feature-icon">&#128200;</div><h3>Engagement</h3><p>Which seconds get watched, rewatched, or skipped.</p></div>
-        <div class="feature-card"><div class="feature-icon">&#9201;</div><h3>Avg. time watched</h3><p>How long viewers actually stay with the video.</p></div>
-        <div class="feature-card"><div class="feature-icon">&#128100;</div><h3>Unique visitors</h3><p>Real people, de-duplicated across sessions.</p></div>
-        <div class="feature-card"><div class="feature-icon">&#127760;</div><h3>Domain tracking</h3><p>Which pages and domains drive the most engagement.</p></div>
-        <div class="feature-card"><div class="feature-icon">&#128293;</div><h3>Heatmaps</h3><p>Second-level drop-off: see exactly where attention breaks.</p></div>
-        <div class="feature-card"><div class="feature-icon">&#128241;</div><h3>Device &amp; browser</h3><p>What your buyers watch on, at a glance.</p></div>
+        <div class="feature-card"><div class="feature-icon">&#9654;</div><h3>Plays and page views</h3><p>Every page view and every play, wherever the video is embedded.</p><span class="feature-plan">Free</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128293;</div><h3>Play rate</h3><p>What share of page visitors actually press play.</p><span class="feature-plan">Free</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128100;</div><h3>Unique viewers</h3><p>Returning viewers are counted once, with an anonymous ID.</p><span class="feature-plan">Free</span></div>
+        <div class="feature-card"><div class="feature-icon">&#127760;</div><h3>Domain tracking</h3><p>Which websites your embed is running on.</p><span class="feature-plan">Free</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128073;</div><h3>Timed CTA buttons</h3><p>Up to 3 buttons on the video, each showing at the second you choose. Click counts are on Growth.</p><span class="feature-plan">Free</span></div>
+        <div class="feature-card"><div class="feature-icon">&#9881;</div><h3>Player settings</h3><p>Autoplay, resume playback, speed, seek bar, skip and loop, set per video.</p><span class="feature-plan">Free</span></div>
+        <div class="feature-card"><div class="feature-icon">&#9201;</div><h3>Watch time and completion</h3><p>Average time watched, completion rate, drop-off rate and re-watches.</p><span class="feature-plan">Starter</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128200;</div><h3>Retention curve</h3><p>The share of viewers still watching at each point, from start to end.</p><span class="feature-plan">Starter</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128241;</div><h3>Location, device, browser</h3><p>Where your viewers are and what they watch on.</p><span class="feature-plan">Starter</span></div>
+        <div class="feature-card"><div class="feature-icon">&#127919;</div><h3>Peak drop-off and insights</h3><p>The time of the biggest drop, rewatched moments and other findings, worked out for you.</p><span class="feature-plan">Growth</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128101;</div><h3>Viewer timelines</h3><p>What each recent anonymous viewer watched and replayed, on one line.</p><span class="feature-plan">Growth</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128279;</div><h3>Traffic sources</h3><p>UTM campaign, ad set, ad and referrer for the people who watched.</p><span class="feature-plan">Growth</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128202;</div><h3>Watch funnel</h3><p>Landed, started, reached 50%, completed.</p><span class="feature-plan">Growth</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128640;</div><h3>Meta Pixel and webhooks</h3><p>Send view, 25, 50, 75, 100% and CTA click events to Meta (Pixel and Conversions API) or your own URL.</p><span class="feature-plan">Growth</span></div>
+        <div class="feature-card"><div class="feature-icon">&#128196;</div><h3>CSV reports</h3><p>Download metrics, viewer journeys and the events log.</p><span class="feature-plan">Growth</span></div>
       </div>
     </div>
   </section>
@@ -561,7 +571,7 @@
     <div class="container">
       <span class="label">Pricing</span>
       <h2 class="heading">One flat price per account</h2>
-      <p class="subtext">Gated on capability, not per-seat. Every plan starts on the free plan.</p>
+      <p class="subtext">Priced by videos and depth of analytics, not per seat. Everyone starts on the free plan.</p>
 
       <div class="billing-toggle" role="group" aria-label="Billing period">
         <button type="button" class="bt-opt active" data-cycle="monthly" aria-pressed="true">Monthly</button>
@@ -579,11 +589,11 @@
           <div class="plan-divider"></div>
           <ul class="plan-features">
             <li><span class="check">&#10003;</span> 1 video</li>
-            <li><span class="check">&#10003;</span> Plays &amp; play rate</li>
-            <li><span class="check">&#10003;</span> Unique visitors</li>
+            <li><span class="check">&#10003;</span> Page views, plays &amp; play rate</li>
+            <li><span class="check">&#10003;</span> Unique viewers</li>
             <li><span class="check">&#10003;</span> Domain tracking</li>
-            <li><span class="check">&#10003;</span> Embed code</li>
-            <li><span class="check">&#10003;</span> Community support</li>
+            <li><span class="check">&#10003;</span> Player settings</li>
+            <li><span class="check">&#10003;</span> Timed CTA buttons</li>
           </ul>
           <a href="https://app.vidapulse.io/login" class="btn btn-outline plan-cta js-signup">Start tracking free</a>
         </div>
@@ -591,7 +601,7 @@
         <!-- Starter -->
         <div class="pricing-card">
           <div class="plan-name">Starter</div>
-          <p class="plan-desc">Find the drop-off on your funnel videos.</p>
+          <p class="plan-desc">See how far people watch your funnel videos.</p>
           <div class="plan-price" <%- priceAttrs('starter') %>><span class="cur js-cur"><%= prices.symbol %></span><span class="amt"><%= prices.plans.starter.monthly.label.slice(1) %></span></div>
           <div class="plan-period" data-period>per month</div>
           <div class="plan-gst js-gst"<% if (!prices.tax) { %> hidden<% } %>><%= gstLabel %></div>
@@ -599,9 +609,9 @@
           <ul class="plan-features">
             <li><span class="check">&#10003;</span> Up to 10 videos</li>
             <li><span class="check">&#10003;</span> Everything in Free</li>
-            <li><span class="check">&#10003;</span> Drop-off point</li>
-            <li><span class="check">&#10003;</span> Engagement heatmap</li>
-            <li><span class="check">&#10003;</span> Avg. time watched</li>
+            <li><span class="check">&#10003;</span> Retention curve</li>
+            <li><span class="check">&#10003;</span> Drop-off &amp; completion rate</li>
+            <li><span class="check">&#10003;</span> Watch time &amp; re-watches</li>
             <li><span class="check">&#10003;</span> Geo, device &amp; browser</li>
             <li><span class="check">&#10003;</span> Email support</li>
           </ul>
@@ -612,7 +622,7 @@
         <div class="pricing-card popular">
           <div class="popular-badge">Most Popular</div>
           <div class="plan-name">Growth</div>
-          <p class="plan-desc">Attribute the traffic that actually converts.</p>
+          <p class="plan-desc">Know which traffic watches, and what each viewer did.</p>
           <div class="plan-price" <%- priceAttrs('pro') %>><span class="cur js-cur"><%= prices.symbol %></span><span class="amt"><%= prices.plans.pro.monthly.label.slice(1) %></span></div>
           <div class="plan-period" data-period>per month</div>
           <div class="plan-gst js-gst"<% if (!prices.tax) { %> hidden<% } %>><%= gstLabel %></div>
@@ -620,11 +630,13 @@
           <ul class="plan-features">
             <li><span class="check">&#10003;</span> Up to 20 videos</li>
             <li><span class="check">&#10003;</span> Everything in Starter</li>
-            <li><span class="check">&#10003;</span> UTM &amp; source segmentation</li>
-            <li><span class="check">&#10003;</span> Conversion tracking</li>
-            <li><span class="check">&#10003;</span> Server-side pixel forwarding</li>
-            <li><span class="check">&#10003;</span> Video comparison</li>
-            <li><span class="check">&#10003;</span> AI insights &amp; priority support</li>
+            <li><span class="check">&#10003;</span> Peak drop-off time &amp; insights</li>
+            <li><span class="check">&#10003;</span> Viewer timelines</li>
+            <li><span class="check">&#10003;</span> UTM &amp; traffic sources</li>
+            <li><span class="check">&#10003;</span> Watch funnel &amp; CTA clicks</li>
+            <li><span class="check">&#10003;</span> Meta Pixel, Conversions API, webhooks</li>
+            <li><span class="check">&#10003;</span> CSV reports</li>
+            <li><span class="check">&#10003;</span> Priority support</li>
           </ul>
           <a href="https://app.vidapulse.io/login" class="btn btn-primary plan-cta js-signup">Start free, upgrade later</a>
         </div>
@@ -639,17 +651,16 @@
           <div class="plan-divider"></div>
           <ul class="plan-features">
             <li><span class="check">&#10003;</span> Everything in Growth</li>
-            <li><span class="check">&#10003;</span> Multi-user access</li>
-            <li><span class="check">&#10003;</span> API access</li>
-            <li><span class="check">&#10003;</span> White-label reports</li>
+            <li><span class="check">&#10003;</span> More than 20 videos</li>
+            <li><span class="check">&#10003;</span> Built on request: team logins, API access, white-label</li>
             <li><span class="check">&#10003;</span> Priority support</li>
           </ul>
-          <a href="https://app.vidapulse.io/login" class="btn btn-outline plan-cta">Talk to us</a>
+          <a href="mailto:support@vidapulse.io?subject=VidaPulse%20Scale%20plan" class="btn btn-outline plan-cta">Talk to us</a>
         </div>
 
       </div>
 
-      <p class="price-note">Every plan starts on the free plan. No card required. Cancel anytime.<span class="js-gst"<% if (!prices.tax) { %> hidden<% } %>> &nbsp;·&nbsp; INR prices exclude 18% GST, added at checkout.</span> &nbsp;·&nbsp; Need more than 20 videos or seats? <a href="mailto:support@vidapulse.io" style="color:#F59E0B;font-weight:600;">support@vidapulse.io</a></p>
+      <p class="price-note">Every plan starts on the free plan. No card required. Cancel anytime.<span class="js-gst"<% if (!prices.tax) { %> hidden<% } %>> &nbsp;·&nbsp; INR prices exclude 18% GST, added at checkout.</span> &nbsp;·&nbsp; Need more than 20 videos or team logins? <a href="mailto:support@vidapulse.io" style="color:#F59E0B;font-weight:600;">support@vidapulse.io</a></p>
     </div>
   </section>
 
@@ -677,7 +688,7 @@
     <div class="container">
       <span class="label">FAQ</span>
       <h2 class="heading" id="faq-heading">Questions, answered</h2>
-      <p class="subtext">The wedge is the answer to most of these: we read your video, we don't host it.</p>
+      <p class="subtext">The short version: we measure your video, we don't host it.</p>
 
       <!-- FAQ: same array as the FAQPage JSON-LD (backend/src/content/landing.js) -->
       <div class="faq-grid">
@@ -694,9 +705,9 @@
   <!-- ═══════════════════════════════════════ CTA STRIP ═══════════ -->
   <section class="cta-strip">
     <div class="container">
-      <h2>See the exact second buyers leave your VSL.</h2>
+      <h2>See where buyers leave your VSL.</h2>
       <p>Free forever on 1 video · No card · Works with the video you already have.</p>
-      <a href="https://app.vidapulse.io/login" class="btn btn-dark btn-lg js-signup">Show my drop-off point &rarr;</a>
+      <a href="https://app.vidapulse.io/login" class="btn btn-dark btn-lg js-signup">Start tracking free &rarr;</a>
     </div>
   </section>
 
@@ -708,7 +719,7 @@
       <div class="footer-top">
         <div class="footer-brand">
           <div class="footer-logo">&#9654; VidaPulse</div>
-          <p>Decision intelligence for sales videos, not social-media view counts. Read the video you already have, and see the exact second buyers drop off.</p>
+          <p>Analytics for sales videos, not social-media view counts. Keep the video where it is and see where buyers drop off.</p>
         </div>
         <div class="footer-links">
           <div class="footer-col">
@@ -763,7 +774,7 @@
   <!-- Mobile sticky CTA -->
   <div class="sticky-cta">
     <div class="sc-text"><b>Free on 1 video</b> No card required</div>
-    <a href="https://app.vidapulse.io/login" class="btn btn-primary js-signup">Show my drop-off</a>
+    <a href="https://app.vidapulse.io/login" class="btn btn-primary js-signup">Start free</a>
   </div>
 
   <!-- ═══════════════════════════════════════ SIGNUP MODAL ═══════════ -->

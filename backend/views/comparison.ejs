@@ -44,7 +44,7 @@
     <h1>VidaPulse as a <%= c.name %> alternative</h1>
     <p class="updated"><time datetime="<%= c.updatedOn %>">Last updated <%= c.updatedLabel %></time></p>
     <p class="lede"><%= c.lede %></p>
-    <p class="meta"><%= c.name %> prices and features checked on <%= c.updatedLabel %>. Table prices are in USD. Prices change: confirm on <%= c.name %>'s own pricing page before you buy.</p>
+    <p class="meta"><%= c.name %> prices and features checked on <%= c.checkedLabel %>. Table prices are in USD. Prices change: confirm on <%= c.name %>'s own pricing page before you buy.</p>
 
     <% c.sections.forEach(function (s) { %>
       <section class="block">
@@ -86,10 +86,10 @@
       <h2>VidaPulse pricing</h2>
       <p>One flat price per account, not per seat. Every plan starts free.</p>
       <ul class="ticks">
-        <li><strong>Free, <span class="js-cur"><%= prices.symbol %></span>0 forever:</strong> 1 video, plays, play rate, unique visitors.</li>
-        <li><strong>Starter, <span class="js-cur"><%= prices.symbol %></span><span <%- priceAttrs('starter') %>><%= prices.plans.starter.monthly.label.slice(1) %></span>/mo<span class="js-gst"<% if (!prices.tax) { %> hidden<% } %>> <%= gstLabel %></span>:</strong> up to 10 videos, drop-off point, heatmap, geo and device.</li>
-        <li><strong>Growth, <span class="js-cur"><%= prices.symbol %></span><span <%- priceAttrs('pro') %>><%= prices.plans.pro.monthly.label.slice(1) %></span>/mo<span class="js-gst"<% if (!prices.tax) { %> hidden<% } %>> <%= gstLabel %></span>:</strong> up to 20 videos, UTM attribution, conversion tracking, server-side pixel forwarding, AI insights.</li>
-        <li><strong>Scale, <span class="js-cur"><%= prices.symbol %></span><span <%- priceAttrs('scale') %>><%= prices.plans.scale.monthly.label.slice(1) %></span>/mo<span class="js-gst"<% if (!prices.tax) { %> hidden<% } %>> <%= gstLabel %></span>:</strong> multi-user, API access, white-label reports.</li>
+        <li><strong>Free, <span class="js-cur"><%= prices.symbol %></span>0 forever:</strong> 1 video, page views, plays, play rate, unique viewers, domains.</li>
+        <li><strong>Starter, <span class="js-cur"><%= prices.symbol %></span><span <%- priceAttrs('starter') %>><%= prices.plans.starter.monthly.label.slice(1) %></span>/mo<span class="js-gst"<% if (!prices.tax) { %> hidden<% } %>> <%= gstLabel %></span>:</strong> up to 10 videos, retention curve, drop-off and completion rate, watch time, geo and device.</li>
+        <li><strong>Growth, <span class="js-cur"><%= prices.symbol %></span><span <%- priceAttrs('pro') %>><%= prices.plans.pro.monthly.label.slice(1) %></span>/mo<span class="js-gst"<% if (!prices.tax) { %> hidden<% } %>> <%= gstLabel %></span>:</strong> up to 20 videos, peak drop-off time and insights, viewer timelines, UTM sources, CTA click tracking, Meta Pixel and Conversions API, webhooks, CSV reports.</li>
+        <li><strong>Scale, <span class="js-cur"><%= prices.symbol %></span><span <%- priceAttrs('scale') %>><%= prices.plans.scale.monthly.label.slice(1) %></span>/mo<span class="js-gst"<% if (!prices.tax) { %> hidden<% } %>> <%= gstLabel %></span>:</strong> more than 20 videos. Team logins, API access and white-label are built on request.</li>
       </ul>
     </section>
 
@@ -106,7 +106,7 @@
     <section class="cta">
       <h2>See where buyers leave your video</h2>
       <p>Free forever on 1 video. No card. Works with the video you already have.</p>
-      <a href="https://app.vidapulse.io/login" class="btn btn-primary btn-lg">Show my drop-off point &rarr;</a>
+      <a href="https://app.vidapulse.io/login" class="btn btn-primary btn-lg">Start tracking free &rarr;</a>
     </section>
 
     <section class="block others">
